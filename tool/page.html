@@ -33,7 +33,7 @@ h1{font:900 21px/1.3 var(--head);white-space:nowrap;display:flex;align-items:cen
 #works{color:var(--soft);min-width:0;max-width:260px;text-overflow:ellipsis}
 #turn{margin-left:auto;font-weight:700;display:flex;align-items:center;gap:9px;line-height:1.4}#turn::before{content:"";flex:none;width:17px;height:17px;border-radius:50%;background:var(--red)}
 #turn.ai{color:var(--soft);font-weight:500}#turn.ai::before{background:none;border:2.5px solid var(--water)}
-#libb,#swap{white-space:nowrap}
+#libb,#swap,#lang{white-space:nowrap}
 
 #main{display:grid;grid-template-columns:92px minmax(0,1fr) 262px;min-height:0}
 #rail{overflow:auto;padding:4px 6px 12px 14px;display:flex;flex-direction:column;gap:3px;scrollbar-width:none}
@@ -139,10 +139,22 @@ textarea.ont{field-sizing:content;width:100%;resize:none;border:0;border-radius:
 <script>
 let 簡 = true // 開源版：畫面簡單的那一種
 
+// 語言：程式裡寫的是中文，別的語言在 lang/ 一種一份對照表，查不到就照中文。只換畫面上的字，存進檔案、送給 AI 的還是原本那一句
+let 語 = 'zh'
+if (簡) { try { 語 = localStorage.getItem('對稿.語言') ?? '' } catch { 語 = '' } if (!語) 語 = /^zh/i.test(navigator.language) ? 'zh' : 'en' }
+</script>
+<script src="/lang/en.js"></script>
+<script>
+const 典 = window.語典?.[語]
+// T('字') 或 T`第 ${n} 張`。對照表裡寫 {0}；有單複數的寫 {0:slide:slides}
+const T = (s, ...v) => { const 鑰 = typeof s === 'string' ? s : s.reduce((a, x, i) => a + `{${i - 1}}` + x), 譯 = 典?.字[鑰] ?? 鑰; return v.length ? 譯.replace(/\{(\d)(?::([^:}]*):([^}]*))?\}/g, (_, i, 一, 多) => 一 === undefined ? v[i] : +v[i] === 1 ? 一 : 多) : 譯 }
+// 工具自己寫進資料裡的那幾句（「第 2 張」「改成 水彩」），放到畫面上才翻。你打的字不會動
+const 話譯 = s => { for (const [樣, 換] of 典?.句 ?? []) if (樣.test(s ?? '')) return s.replace(樣, 換); return s }
+document.documentElement.lang = 語 === 'zh' ? 'zh-Hant' : 語; document.title = T('A計畫 對稿')
 </script>
 </head>
 <body>
-<header id="bar"><h1>A計畫 對稿</h1><select id="works" aria-label="哪一件作品"></select><b id="turn" aria-live="polite">讀取中</b><button id="libb">品牌、風格、訓練庫</button></header>
+<header id="bar"><h1>A計畫 對稿</h1><select id="works" aria-label="哪一件作品"></select><b id="turn" aria-live="polite">讀取中</b><button id="libb">品牌、風格、訓練庫</button><button id="lang" hidden></button></header>
 <div id="main">
 <nav id="rail" aria-label="這篇的每一張"></nav>
 <section id="mid"><div id="top"></div><div id="see"></div><form id="say"><div id="log" aria-live="polite"></div><div id="whom"><label for="t" id="who"></label><button type="button" id="off" aria-label="不點這裡了" title="不點這裡了" hidden>✕</button></div><textarea id="t"></textarea><button>送出</button></form></section>
@@ -150,6 +162,10 @@ let 簡 = true // 開源版：畫面簡單的那一種
 </div>
 <aside id="lib" aria-label="品牌、風格、訓練庫" hidden></aside><section id="done" aria-label="看成品" hidden></section><dialog id="big" aria-label="放大看，按一下關掉"></dialog>
 <script>
+for (const e of document.querySelectorAll('#bar h1,#turn,#libb,#say>button')) e.textContent = T(e.textContent)
+for (const e of document.querySelectorAll('[aria-label]')) { e.setAttribute('aria-label', T(e.getAttribute('aria-label'))); if (e.title) e.title = T(e.title) }
+lang.type = 'button'; lang.hidden = !簡; lang.lang = 語 === 'zh' ? 'en' : 'zh-Hant'; lang.textContent = 語 === 'zh' ? 'English' : '中文'
+lang.onclick = () => { try { localStorage.setItem('對稿.語言', 語 === 'zh' ? 'en' : 'zh') } catch { /* 存不了就算了 */ } location.href = 最新 && !最新.示範 ? '/?work=' + encodeURIComponent(最新.名) : '/' }
 const 斷詞 = new Intl.Segmenter('zh-Hant', { granularity: 'word' })
 const 切 = s => [...斷詞.segment(s)].map(x => x.segment)
 const 行 = s => s.replace(/\r/g, '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean) // 空一行算一段
@@ -187,9 +203,9 @@ function 對齊(L, R) {
 }
 function 段(字, 一樣, 邊) {
   const p = document.createElement('p'); p.className = 邊
-  if (字 === null) { p.classList.add('none'); p.textContent = '沒有這一段'; return p }
+  if (字 === null) { p.classList.add('none'); p.textContent = T('沒有這一段'); return p }
   if (!一樣) { p.textContent = 字; return p }
-  const w = 切(字)
+  const w = 切(字); 一樣 = 一樣.map((v, i) => v && !(一樣[i - 1] === false && 一樣[i + 1] === false && !w[i].trim())) // 兩個不一樣的字中間的空格，底線連過去
   for (let i = 0; i < w.length;) {
     let j = i; while (j < w.length && 一樣[j] === 一樣[i]) j++
     const s = w.slice(i, j).join('')
@@ -218,8 +234,8 @@ function 換(容器, ...子) { // 重畫之後，鍵盤還停在同一顆按鈕�
 }
 const 圖址 = (檔, 版) => `/api/img?${new URLSearchParams({ work: 最新.名, f: 檔, v: 版 })}`
 const 一張 = (x, 說) => { const m = new Image(); m.src = 圖址(x.圖, x.版); m.alt = 說; return m }
-const 改字的 = 話 => 話.startsWith('改了這張的字：'), 引 = 話 => 改字的(話) ? '你' + 話 : `你說「${話}」` // 直接改文字稿，不是講的
-const 說過 = (話, n) => 話.length ? [話.filter(x => !改字的(x)).map(x => `「${x}」`).join(''), ...話.filter(改字的)].filter(Boolean).map(x => (改字的(x) ? '你' : '你說') + x).join('。') : n === 1 ? 'AI 交的' : '你自己改的，或沒記到你說什麼'
+const 改字的 = 話 => 話.startsWith('改了這張的字：'), 引 = 話 => 改字的(話) ? '你' + 話 : T`你說「${話譯(話)}」` // 直接改文字稿，不是講的
+const 說過 = (話, n) => 話.length ? [話.filter(x => !改字的(x)).map(x => T`「${話譯(x)}」`).join(語 === 'zh' ? '' : ' '), ...話.filter(改字的)].filter(Boolean).map(x => 改字的(x) ? '你' + x : T`你說${x}`).join('。') : n === 1 ? T('AI 交的') : T('你自己改的，或沒記到你說什麼')
 const 差欄 = ['圖', '題', '字', '秒'], 格一樣 = (a, b) => 差欄.every(k => (a[k] ?? '') === (b[k] ?? '')) && (!a.文字稿 || !b.文字稿 || a.文字稿 === b.文字稿)
 const 淨 = s => (s ?? '').replace(/[\s「」]/g, '')
 
@@ -240,23 +256,23 @@ function 成項(全) {
   const 留 = 全.格.你的.filter(g => !g.拿掉), AI = 全.格['AI 改的'].filter(g => !g.拿掉), 列 = []
   const 掛 = (史, 小) => { for (const x of 小) { // 小結掛在它說的那一版：有寫「版」照寫的，沒寫就用你的原話去對
     const 話 = 淨(x.列.find(r => r[0] === '你')?.[1]), v = 史.find(v => x.版 ? v.版 === x.版 : 話 && v.話.some(q => 淨(q).includes(話))) ?? 史[0]; v.小.push(x) } return 史 }
-  const 小結 = 全.小結.map((x, i) => ({ ...x, 編: i + 1 })), 舊 = (串, 現) => 串.map((v, i) => ({ ...v, 鑰: 'v' + (i + 1), 版: i + 1, 名: `第 ${i + 1} 版`, 說: 說過(v.話, i + 1), 小: [] })).slice(0, 現 ? -1 : undefined).reverse()
-  const 頭 = (串, 現, 沒) => ({ 鑰: '現', 版: 現 ? 串.length : 0, 名: 現 && 串.length > 1 ? `第 ${串.length} 版` : '', 話: 現 ? 串.at(-1).話 : [], 說: !串.length ? 沒 : 現 ? 說過(串.at(-1).話, 串.length) : '剛改的，還沒存成一版', 小: [] })
-  const 猜 = x => ({ 鑰: 'AI', 名: 'AI 先猜的', 說: '你開口之前，AI 猜你會改成這樣', 話: [], 小: [], ...x }), 初 = x => ({ 鑰: '初', 名: '第一版', 說: 'AI 交的', 話: [], 小: [], ...x })
+  const 小結 = 全.小結.map((x, i) => ({ ...x, 編: i + 1 })), 舊 = (串, 現) => 串.map((v, i) => ({ ...v, 鑰: 'v' + (i + 1), 版: i + 1, 名: T`第 ${i + 1} 版`, 說: 說過(v.話, i + 1), 小: [] })).slice(0, 現 ? -1 : undefined).reverse()
+  const 頭 = (串, 現, 沒) => ({ 鑰: '現', 版: 現 ? 串.length : 0, 名: 現 && 串.length > 1 ? T`第 ${串.length} 版` : '', 話: 現 ? 串.at(-1).話 : [], 說: !串.length ? 沒 : 現 ? 說過(串.at(-1).話, 串.length) : T('剛改的，還沒存成一版'), 小: [] })
+  const 猜 = x => ({ 鑰: 'AI', 名: T('AI 先猜的'), 說: T('你開口之前，AI 猜你會改成這樣'), 話: [], 小: [], ...x }), 初 = x => ({ 鑰: '初', 名: T('第一版'), 說: T('AI 交的'), 話: [], 小: [], ...x })
   if (全.你的.trim()) {
-    const v = 全.版本.文字, 史 = [{ ...頭(v, 全.版本.文現, '還沒改過'), 字: 全.你的 }, ...舊(v, 全.版本.文現)], a = 全['AI 改的'], b = 全.第一版
+    const v = 全.版本.文字, 史 = [{ ...頭(v, 全.版本.文現, T('還沒改過')), 字: 全.你的 }, ...舊(v, 全.版本.文現)], a = 全['AI 改的'], b = 全.第一版
     if (a.trim() && a.trim() !== 全.你的.trim()) 史.push(猜({ 字: a })); if (!v.length && b.trim() && b.trim() !== 全.你的.trim()) 史.push(初({ 字: b }))
-    列.push({ 鑰: '稿', 名: '稿子', 處: '稿子', 稿: true, 今: 全.你的, 史: 掛(史, 小結.filter(x => x.格 === undefined)) })
+    列.push({ 鑰: '稿', 名: T('稿子'), 處: '稿子', 稿: true, 今: 全.你的, 史: 掛(史, 小結.filter(x => x.格 === undefined)) })
   }
   const 封 = 全.封面, 封格 = 封 && (留.find(g => g.封面) ?? 留[0])
-  if (封 && !封格) 列.push({ 鑰: '封面', 名: '封面', 處: '封面', 封, 三: 封, 今: null, 史: [{ ...頭([], false, '還沒選'), 名: '' }] })
+  if (封 && !封格) 列.push({ 鑰: '封面', 名: T('封面'), 處: '封面', 封, 三: 封, 今: null, 史: [{ ...頭([], false, T('還沒選')), 名: '' }] })
   全.格.你的.forEach(g => {
-    const i = 留.indexOf(g), 版 = 全.版本.格[g.號] ?? { 串: [], 現: false }, 是封 = g === 封格, 名 = i < 0 ? '拿掉的' : 是封 ? '封面' : `第 ${i + 1} 張`
-    const 史 = [{ ...頭(版.串, 版.現, 是封 && 封.結果 || '還沒改過'), 格: g }, ...舊(版.串, 版.現).map(v => ({ ...v, 格: v }))], a = AI.find(x => x.號 === g.號), b = 全.格.第一版.find(x => x.號 === g.號)
+    const i = 留.indexOf(g), 版 = 全.版本.格[g.號] ?? { 串: [], 現: false }, 是封 = g === 封格, 處 = i < 0 ? '拿掉的那張' : 是封 ? '封面' : `第 ${i + 1} 張`, 名 = i < 0 ? T('拿掉的') : 話譯(處)
+    const 史 = [{ ...頭(版.串, 版.現, 是封 && 封.結果 || T('還沒改過')), 格: g }, ...舊(版.串, 版.現).map(v => ({ ...v, 格: v }))], a = AI.find(x => x.號 === g.號), b = 全.格.第一版.find(x => x.號 === g.號)
     if (a && !格一樣(a, g)) 史.push(猜({ 格: a, 位: i >= 0 && AI.indexOf(a) !== i ? AI.indexOf(a) + 1 : 0 })); if (!版.串.length && b && !格一樣(b, g)) 史.push(初({ 格: b }))
-    列.push({ 鑰: 'g' + g.號, 號: g.號, 名, 處: i < 0 ? '拿掉的那張' : 名, 今: g, i, 封: 是封 ? 封 : null, 三: i < 0 ? null : 是封 ? 封 : 簡 ? null : 全.三選[g.號] ?? null, 掉: i < 0, 史: 掛(史, 小結.filter(x => x.格 === g.號)) })
+    列.push({ 鑰: 'g' + g.號, 號: g.號, 名, 處, 今: g, i, 封: 是封 ? 封 : null, 三: i < 0 ? null : 是封 ? 封 : 簡 ? null : 全.三選[g.號] ?? null, 掉: i < 0, 史: 掛(史, 小結.filter(x => x.格 === g.號)) })
   })
-  for (const a of AI) if (全.格.你的.length && !全.格.你的.some(g => g.號 === a.號)) 列.push({ 鑰: 'a' + a.號, 號: a.號, 名: 'AI 多的', 處: `AI 多的「${a.題 ?? ''}」`.slice(0, 20), 今: a, 多: true, 史: [{ ...頭([], false, 'AI 多放了這一張，你的沒有'), 格: a }] })
+  for (const a of AI) if (全.格.你的.length && !全.格.你的.some(g => g.號 === a.號)) 列.push({ 鑰: 'a' + a.號, 號: a.號, 名: T('AI 多的'), 處: `AI 多的「${a.題 ?? ''}」`.slice(0, 20), 今: a, 多: true, 史: [{ ...頭([], false, T('AI 多放了這一張，你的沒有')), 格: a }] })
   return 列.sort((a, b) => !!a.掉 - !!b.掉 || !!a.多 - !!b.多)
 }
 
@@ -282,30 +298,30 @@ function 選單() {
 }
 works.onchange = () => { 哪件 = works.value; history.replaceState(null, '', '?work=' + encodeURIComponent(哪件)); 馬上讀() }
 function 輪到() {
-  const n = 最新.待改.length, 收 = n && (最新.在聽 || 最新.待改.every(x => x.送到)), 封 = 最新.封面 && !最新.封面.選.length, 話 = 收 ? `輪到 ${誰()}：在改你說的 ${n} 件` : n ? '輪到你：回對話說「看對稿的意見」' : `輪到你：${封 ? '選一張封面' : 最新.等你 || '看看哪裡要改'}`
+  const n = 最新.待改.length, 收 = n && (最新.在聽 || 最新.待改.every(x => x.送到)), 封 = 最新.封面 && !最新.封面.選.length, 話 = 收 ? T`輪到 ${誰()}：在改你說的 ${n} 件` : n ? T('輪到你：回對話說「看對稿的意見」') : T`輪到你：${封 ? T('選一張封面') : 最新.等你 || T('看看哪裡要改')}`
   turn.className = 收 ? 'ai' : ''; if (turn.textContent !== 話) turn.textContent = 話
 }
 function 畫左(現在) {
   if (拖?.動) return
   if (要畫('左', 最新.名, 項.map(x => [x.鑰, x.名, x.今?.圖, x.今?.版, !!x.今?.文字稿, x.稿 ? '' : x.今?.題]))) {
     const 秒 = 項.filter(x => !x.稿 && !x.掉 && !x.多).reduce((s, x) => s + (+x.今?.秒 || 0), 0)
-    const 鈕 = x => { const b = 按('', () => 去(x.鑰), (x.稿 || !x.今 ? 'txt' : '') + (x.掉 ? ' gone' : ''), x.鑰), g = x.稿 ? null : x.今; if (g) { b.title = g.題 ?? ''; b.append(g.版 ? 一張(g, '') : 元('u', '', g.文字稿 ? '還沒畫' : g.題 || '沒有圖')) } if (x.稿) b.append(畫圖('稿子')); b.append(元('span', '', x.名)); if (能拖(x)) { b.classList.add('can'); b.draggable = false; b.querySelector('img')?.setAttribute('draggable', 'false'); b.title = [g?.題, '按住可以拖'].filter(Boolean).join('，') } return b }
+    const 鈕 = x => { const b = 按('', () => 去(x.鑰), (x.稿 || !x.今 ? 'txt' : '') + (x.掉 ? ' gone' : ''), x.鑰), g = x.稿 ? null : x.今; if (g) { b.title = 話譯(g.題) ?? ''; b.append(g.版 ? 一張(g, '') : 元('u', '', g.文字稿 ? T('還沒畫') : g.題 || T('沒有圖'))) } if (x.稿) b.append(畫圖('稿子')); b.append(元('span', '', x.名)); if (能拖(x)) { b.classList.add('can'); b.draggable = false; b.querySelector('img')?.setAttribute('draggable', 'false'); b.title = [話譯(g?.題), T('按住可以拖')].filter(Boolean).join(T('，')) } return b }
     const 尾 = 項.findIndex(x => x.掉 || x.多), 前 = 尾 < 0 ? 項 : 項.slice(0, 尾), 後 = 尾 < 0 ? [] : 項.slice(尾)
-    換(rail, ...前.map(鈕), ...(項.some(x => !x.稿) ? [圖按('加', '加一張', () => { 點的 = { 處: '圖文稿', 名: '加一張', 前: '加一張：', 問: '這一張要講什麼？' }; 畫(); t.focus() }, 'add')] : []), ...後.map(鈕), ...(秒 ? [元('p', 'low', `共 ${+秒.toFixed(1)} 秒`)] : []))
+    換(rail, ...前.map(鈕), ...(項.some(x => !x.稿) ? [圖按('加', T('加一張'), () => { 點的 = { 處: '圖文稿', 名: T('加一張'), 前: '加一張：', 問: T('這一張要講什麼？') }; 畫(); t.focus() }, 'add')] : []), ...後.map(鈕), ...(秒 ? [元('p', 'low', T`共 ${+秒.toFixed(1)} 秒`)] : []))
   }
   for (const b of rail.querySelectorAll('button')) b.dataset.k === 現在.鑰 ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')
 }
 function 畫頭(x) {
-  const v = 看(x), 張 = 項.filter(y => y.今 && !y.稿 && !y.掉 && !y.多), n = 張.indexOf(x), 版 = 哪版(x), 版說 = 版 && (版 === 舊版們(x)[0] && 版.版 ? '跟上一版比' : `跟${版.名}比`)
+  const v = 看(x), 張 = 項.filter(y => y.今 && !y.稿 && !y.掉 && !y.多), n = 張.indexOf(x), 版 = 哪版(x), 版說 = 版 && (版 === 舊版們(x)[0] && 版.版 ? T('跟上一版比') : T`跟${版.名}比`)
   if (!要畫('頭', 最新.名, x.鑰, x.名, x.今?.題, v, 版說, !!AI版(x), !!x.三, n, 張.length)) return
-  const 件 = [元('h2', '', x.名)]; if (!x.稿 && x.今?.題) 件.push(元('span', 'sub', x.今.題)), 件[1].title = x.今.題
-  const 有 = [['現在', '只看現在', !!x.今], ['AI', AI版(x) ? '跟 AI 比' : '這張沒有 AI 版', !!AI版(x)], ['版', 版說 || '還沒有上一版', !!版], ...(x.三 ? [['選', '三選一', true]] : [])] // 沒有的也留著變淡，位置才不會跳
-  { const s = 元('div', 'seg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', '怎麼看'); for (const [k, 字, 能] of 有) { const b = 小按(k, 字, () => k === '選' ? 換看(x, k) : 全換看(x, k), k); b.disabled = !能; b.setAttribute('aria-pressed', v === k); s.append(b) } const 成 = 小按('成品', '看成品', 開成品); 成.classList.add('all'); 件.push(s, 成) }
+  const 件 = [元('h2', '', x.名)]; if (!x.稿 && x.今?.題) 件.push(元('span', 'sub', 話譯(x.今.題))), 件[1].title = 話譯(x.今.題)
+  const 有 = [['現在', T('只看現在'), !!x.今], ['AI', AI版(x) ? T('跟 AI 比') : T('這張沒有 AI 版'), !!AI版(x)], ['版', 版說 || T('還沒有上一版'), !!版], ...(x.三 ? [['選', T('三選一'), true]] : [])] // 沒有的也留著變淡，位置才不會跳
+  { const s = 元('div', 'seg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', T('怎麼看')); for (const [k, 字, 能] of 有) { const b = 小按(k, 字, () => k === '選' ? 換看(x, k) : 全換看(x, k), k); b.disabled = !能; b.setAttribute('aria-pressed', v === k); s.append(b) } const 成 = 小按('成品', T('看成品'), 開成品); 成.classList.add('all'); 件.push(s, 成) }
   const a = 元('div', 'act'), 動 = (字, 做) => a.append(小按(做, 字, async b => { b.disabled = true; if (await 傳('move', { 號: x.號, 動: 做 })) await 馬上讀(); b.disabled = false }))
-  if (x.掉) 動('放回來', '放回'); else if (n >= 0 && !x.封) { if (n > (張[0].封 ? 1 : 0)) 動('往前移', '往前'); if (n < 張.length - 1) 動('往後移', '往後'); if (張.length > 1) 動('拿掉這張', '拿掉') }
+  if (x.掉) 動(T('放回來'), '放回'); else if (n >= 0 && !x.封) { if (n > (張[0].封 ? 1 : 0)) 動(T('往前移'), '往前'); if (n < 張.length - 1) 動(T('往後移'), '往後'); if (張.length > 1) 動(T('拿掉這張'), '拿掉') }
   件.push(a); 換(document.getElementById('top'), ...件)
 }
-const 用回 = (x, v) => 圖按('放回', '用這一版', async b => { b.disabled = true; if (await 傳('back', { 版: v.版, 格: x.號 })) { 法(x).比 = undefined; await 馬上讀() } b.disabled = false }, 'link')
+const 用回 = (x, v) => 圖按('放回', T('用這一版'), async b => { b.disabled = true; if (await 傳('back', { 版: v.版, 格: x.號 })) { 法(x).比 = undefined; await 馬上讀() } b.disabled = false }, 'link')
 function 畫中(x) {
   const v = 看(x), b = 比誰(x)
   
@@ -313,14 +329,14 @@ function 畫中(x) {
   if (畫中.哪 !== x.鑰) { see.scrollTop = 0; 畫中.哪 = x.鑰 }
   if (v === '選') return 畫選(x); if (x.稿) return 畫稿(x, b)
   const 圖 = (格, 名, 我, 對, 鈕) => {
-    const f = 元('figure'), c = 元('figcaption', 我 ? 'now' : '', 名), w = 元('div', 'words'); const 一起 = b ? [[x.今, '現在'], [b.格, b.名]] : [[x.今, x.名]]; if (鈕) c.append(鈕); if (格.版) c.append(小按('放大', '放大看', () => 放大(一起), '大' + 名))
-    f.append(c, !格.版 ? 元('div', 'nopic', !格.文字稿 ? '還沒有圖' : 簡 ? '還沒畫：' + 格.文字稿 : '還沒畫，先看下面這段字') : 圖面(x, 格, 名, 我 ? 現版(x) : b.版 ?? 0, 我 && !x.多 && !x.掉))
+    const f = 元('figure'), c = 元('figcaption', 我 ? 'now' : '', 名), w = 元('div', 'words'); const 一起 = b ? [[x.今, T('現在')], [b.格, b.名]] : [[x.今, x.名]]; if (鈕) c.append(鈕); if (格.版) c.append(小按('放大', T('放大看'), () => 放大(一起), '大' + 名))
+    f.append(c, !格.版 ? 元('div', 'nopic', !格.文字稿 ? T('還沒有圖') : 簡 ? T`還沒畫：${格.文字稿}` : '還沒畫，先看下面這段字') : 圖面(x, 格, 名, 我 ? 現版(x) : b.版 ?? 0, 我 && !x.多 && !x.掉))
     const 字 = (欄, 類) => { if (!格[欄]) return; const p = 對 ? 段(格[欄], 比(切(我 ? 格[欄] : 對[欄] ?? ''), 切(我 ? 對[欄] ?? '' : 格[欄]))[我 ? 'A' : 'B'], 類) : 元('p', 類, 格[欄]); w.append(p) }
     if (對 && (格.題 ?? '') !== (對.題 ?? '')) 字('題', 't'); 字('字', '')
-    if (格.秒) { const 前 = 我 ? 項.filter(y => y.今 && !y.稿 && !y.掉 && !y.多).slice(0, x.i ?? 0).reduce((s, y) => s + (+y.今.秒 || 0), 0) : null; w.append(元('p', 'low', 前 === null || x.掉 || x.多 ? `${格.秒} 秒` : `${+前.toFixed(1)} 到 ${+(前 + +格.秒).toFixed(1)} 秒，共 ${格.秒} 秒`)) }
+    if (格.秒) { const 前 = 我 ? 項.filter(y => y.今 && !y.稿 && !y.掉 && !y.多).slice(0, x.i ?? 0).reduce((s, y) => s + (+y.今.秒 || 0), 0) : null; w.append(元('p', 'low', 前 === null || x.掉 || x.多 ? T`${格.秒} 秒` : T`${+前.toFixed(1)} 到 ${+(前 + +格.秒).toFixed(1)} 秒，共 ${格.秒} 秒`)) }
     f.append(w); return f
   }
-  const g = 元('div', 'pics'), 列 = [圖(x.今, ['現在', x.史[0].名].filter(Boolean).join('，'), true, b?.格), ...(b ? [圖(b.格, b.名 + (b.位 ? `，放在第 ${b.位} 張` : ''), false, x.今, b.版 ? 用回(x, b) : null)] : [])]
+  const g = 元('div', 'pics'), 列 = [圖(x.今, [T('現在'), x.史[0].名].filter(Boolean).join(T('，')), true, b?.格), ...(b ? [圖(b.格, b.名 + (b.位 ? T`，放在第 ${b.位} 張` : ''), false, x.今, b.版 ? 用回(x, b) : null)] : [])]
   g.style.setProperty('--n', 列.length); g.append(...列); 換(see, g)
 }
 // 圖上的點。你還沒送出的一個，加上送過的；編號照你點的順序，同一版圖從 1 開始
@@ -332,7 +348,7 @@ function 圖面(x, 格, 名, 版, 能點) { // 外框跟圖一樣大，點的位
   m.onload = () => d.style.setProperty('--r', m.naturalWidth / m.naturalHeight); m.draggable = false; d.append(m, 層)
   if (能點) d.onclick = e => {
     const q = m.getBoundingClientRect(), 位 = [(e.clientX - q.left) / q.width * 100, (e.clientY - q.top) / q.height * 100].map(v => +Math.max(0, Math.min(100, v)).toFixed(1)), n = 點們(x.號, 現版(x)).length + 1
-    點的 = { 處: `${x.處}，點 ${n}`, 名: `${x.名}，點 ${n}`, 原本: 格原本(x), 格: x.號, 點: 位, 問: '這裡怎麼了？說「怪怪的」也可以' }; 畫(); t.focus()
+    點的 = { 處: `${x.處}，點 ${n}`, 名: T`${x.名}，點 ${n}`, 原本: 格原本(x), 格: x.號, 點: 位, 問: T('這裡怎麼了？說「怪怪的」也可以') }; 畫(); t.focus()
   }
   return d
 }
@@ -343,13 +359,13 @@ function 畫點(x) {
   for (const 層 of see.querySelectorAll('.pins')) {
     const 今 = !!層.dataset.now, 列 = 點們(x.號, +層.dataset.v).filter(p => !今 || !p.回覆), 鑰 = JSON.stringify([列, 今 && 新的]); if (層.dataset.k === 鑰) continue
     層.dataset.k = 鑰; const 放 = (p, 類, 字, 說) => { const i = 元('i', 類, 字); i.style.left = p[0] + '%'; i.style.top = p[1] + '%'; if (說) i.title = 說; return i }
-    層.replaceChildren(...列.map(p => 放(p.點, 今 ? '' : 'was', String(p.編), `你說「${p.話}」`)), ...(今 && 新的 ? [可去(放(新的, 'now', String(點們(x.號, +層.dataset.v).length + 1), '再按一下就去掉這個點'))] : []))
+    層.replaceChildren(...列.map(p => 放(p.點, 今 ? '' : 'was', String(p.編), T`你說「${p.話}」`)), ...(今 && 新的 ? [可去(放(新的, 'now', String(點們(x.號, +層.dataset.v).length + 1), T('再按一下就去掉這個點')))] : []))
   }
 }
 function 放大(一起) { big.replaceChildren(...一起.filter(([y]) => y?.版).map(([y, 誰]) => { const f = 元('figure'); f.append(一張(y, 誰), 元('figcaption', '', 誰)); return f })); big.showModal() }
 function 圖鈕(格, 名, 一起) {
-  if (!格.版) return 元('div', 'nopic', '還沒有圖')
-  const z = 按('', () => 放大(一起), 'z', '圖' + 名); z.setAttribute('aria-label', '放大看' + 名); z.append(一張(格, 名)); return z
+  if (!格.版) return 元('div', 'nopic', T('還沒有圖'))
+  const z = 按('', () => 放大(一起), 'z', '圖' + 名); z.setAttribute('aria-label', T`放大看${名}`); z.append(一張(格, 名)); return z
 }
 // 看成品：整篇從頭看一遍，只有最新的圖和稿子，舊版、AI 版、打字的地方都不放。最新的不等於定案
 const 成張 = () => 項.filter(x => x.今 && !x.稿 && !x.掉 && !x.多), 後面 = [document.getElementById('bar'), document.getElementById('main')]
@@ -358,86 +374,88 @@ function 關成品(鑰) { if (big.open) big.close(); done.hidden = true; for (co
 function 畫成品() {
   if (done.hidden) return
   const 張 = 成張(), 稿 = 項.find(x => x.稿), n = 最新.待改.length; if (!要畫('成', 最新.名, 張.map(x => [x.鑰, x.名, x.今]), 稿?.今, n)) return
-  const 頭 = 元('header'); 頭.append(元('h2', '', '看成品'), 元('span', 'low', n ? `你說的 ${n} 件還沒改好，這裡是改之前的` : '都是最新的'), 小按('關', '回去改', () => 關成品()))
+  const 頭 = 元('header'); 頭.append(元('h2', '', T('看成品')), 元('span', 'low', n ? T`你說的 ${n} 件還沒改好，這裡是改之前的` : T('都是最新的')), 小按('關', T('回去改'), () => 關成品()))
   const 左 = 元('div', 'shots' + (張.length < 7 ? ' stay' : '')), 兩 = 元('div', 'two' + (稿 && 張.length ? '' : ' one'))
   張.forEach(x => {
-    const f = 元('figure'), c = 元('figcaption'); if (x.今.版) { const z = 按('', () => 翻(x.鑰), 'z', '成' + x.鑰); z.setAttribute('aria-label', '放大看' + x.名); z.append(一張(x.今, x.名)); f.append(z) } else f.append(元('div', 'nopic', '還沒畫' + (x.今.文字稿 ? '\n\n' + x.今.文字稿 : '')))
-    c.append(元('b', '', x.名), 按('改這張', () => 關成品(x.鑰), 'link', '改' + x.鑰)); f.append(c); if (x.今.字) f.append(元('p', '', x.今.字)); if (x.今.秒) f.append(元('span', 'low', `${x.今.秒} 秒`)); 左.append(f)
+    const f = 元('figure'), c = 元('figcaption'); if (x.今.版) { const z = 按('', () => 翻(x.鑰), 'z', '成' + x.鑰); z.setAttribute('aria-label', T`放大看${x.名}`); z.append(一張(x.今, x.名)); f.append(z) } else f.append(元('div', 'nopic', T('還沒畫') + (x.今.文字稿 ? '\n\n' + x.今.文字稿 : '')))
+    c.append(元('b', '', x.名), 按(T('改這張'), () => 關成品(x.鑰), 'link', '改' + x.鑰)); f.append(c); if (x.今.字) f.append(元('p', '', x.今.字)); if (x.今.秒) f.append(元('span', 'low', T`${x.今.秒} 秒`)); 左.append(f)
   })
   if (張.length) 兩.append(左)
-  if (稿) { const d = 元('div'), h = 元('div', 'head'); h.append(元('b', '', `稿子，${稿.今.trim().length} 字`), 按('改稿子', () => 關成品(稿.鑰), 'link', '改稿子')); d.append(h, 元('div', 'read sheet', 稿.今.trim())); 兩.append(d) }
+  if (稿) { const d = 元('div'), h = 元('div', 'head'); h.append(元('b', '', T`稿子，${字數(稿.今)} 字`), 按(T('改稿子'), () => 關成品(稿.鑰), 'link', '改稿子')); d.append(h, 元('div', 'read sheet', 稿.今.trim())); 兩.append(d) }
   換(done, 頭, 兩)
 }
 let 翻到 = null // 放大之後左右翻，像在手機上滑輪播
 function 翻(鑰) { const 張 = 成張().filter(x => x.今.版); 翻頁(張, Math.max(0, 張.findIndex(x => x.鑰 === 鑰))) }
 function 翻頁(張, i) {
-  if (!張[i]) return; 翻到 = { 張, i }; const x = 張[i], f = 元('figure'), c = 元('figcaption', '', `${x.名}，${i + 1} / ${張.length}`)
+  if (!張[i]) return; 翻到 = { 張, i }; const x = 張[i], f = 元('figure'), c = 元('figcaption', '', T`${x.名}，${i + 1} / ${張.length}`)
   const 鈕 = (圖, 字, 到) => { const b = 按('', () => 翻頁(張, 到), 'turn', 字); b.setAttribute('aria-label', 字); b.append(畫圖(圖)); b.disabled = !張[到]; return b }
-  c.append(按('改這張', () => 關成品(x.鑰), 'link redo')); f.append(一張(x.今, x.名), c); 換(big, 鈕('左', '上一張', i - 1), f, 鈕('右', '下一張', i + 1)); if (!big.open) big.showModal()
+  c.append(按(T('改這張'), () => 關成品(x.鑰), 'link redo')); f.append(一張(x.今, x.名), c); 換(big, 鈕('左', T('上一張'), i - 1), f, 鈕('右', T('下一張'), i + 1)); if (!big.open) big.showModal()
 }
 const 第幾 = (n, 量 = '張') => /^\d+$/.test(n) ? `第 ${n} ${量}` : `${n}那張`
 function 畫選(x) { // 三選一，封面和重來的內頁都用這個。你選之前，AI 猜的不會送到畫面
   const 封 = x.三, 是封 = !!x.封, g = 元('div', 'pics' + (封.圖.length > 3 ? ' many' : '')); g.style.setProperty('--n', 封.圖.length)
   for (const y of 封.圖) {
-    const 中 = 封.選.includes(y.名), 名 = 是封 ? '封面' + 第幾(y.名) : `${x.名}，${第幾(y.名, '種')}`, f = 元('figure', 中 ? 'y' : ''), c = 元('figcaption', 中 ? 'now' : '', `${y.名}：${y.說 ?? ''}`), w = 元('div', 'cut low')
-    const 選 = 圖按('勾', 中 ? '選了這張' : '選這張', async b => { b.disabled = true; if (await 傳('cover', { 名: y.名, 格: 是封 ? undefined : x.號 })) { await 馬上讀(); const 封項 = 項.find(z => 是封 ? z.封 : z.號 === x.號); 現鑰 = 封項.鑰; 法(封項).看 = '選'; 點的 = { 處: 封項.處, 名: 封項.名, 格: 是封 ? undefined : x.號, 原本: y.圖, 問: '為什麼選這張？一句話就好，不說也可以' }; 畫(); t.focus() } else b.disabled = false }, 'link', '選' + y.名); 選.disabled = 中 || !y.版
-    const 鈕們 = 元('span'); c.append(鈕們); 鈕們.append(選, 圖按('說', '說這張', () => { 點的 = { 處: 名, 名, 原本: JSON.stringify({ 圖: y.圖, 說: y.說 }), 格: 是封 ? undefined : x.號 }; 畫(); t.focus() }, 'link', '說' + y.名))
-    if (y.版 && 是封) w.append(一張(y, 名 + '裁成正方形'), '裁成正方形大概這樣'); f.append(c, 圖鈕(y, 名, [[y, 名]]), w); g.append(f)
+    const 中 = 封.選.includes(y.名), 處 = 是封 ? '封面' + 第幾(y.名) : `${x.處}，${第幾(y.名, '種')}`, 名 = 話譯(處), f = 元('figure', 中 ? 'y' : ''), c = 元('figcaption', 中 ? 'now' : '', T`${話譯(y.名)}：${話譯(y.說 ?? '')}`), w = 元('div', 'cut low')
+    const 選 = 圖按('勾', 中 ? T('選了這張') : T('選這張'), async b => { b.disabled = true; if (await 傳('cover', { 名: y.名, 格: 是封 ? undefined : x.號 })) { await 馬上讀(); const 封項 = 項.find(z => 是封 ? z.封 : z.號 === x.號); 現鑰 = 封項.鑰; 法(封項).看 = '選'; 點的 = { 處: 封項.處, 名: 封項.名, 格: 是封 ? undefined : x.號, 原本: y.圖, 問: T('為什麼選這張？一句話就好，不說也可以') }; 畫(); t.focus() } else b.disabled = false }, 'link', '選' + y.名); 選.disabled = 中 || !y.版
+    const 鈕們 = 元('span'); c.append(鈕們); 鈕們.append(選, 圖按('說', T('說這張'), () => { 點的 = { 處, 名, 原本: JSON.stringify({ 圖: y.圖, 說: y.說 }), 格: 是封 ? undefined : x.號 }; 畫(); t.focus() }, 'link', '說' + y.名))
+    if (y.版 && 是封) w.append(一張(y, T`${名}裁成正方形`), T('裁成正方形大概這樣')); f.append(c, 圖鈕(y, 名, [[y, 名]]), w); g.append(f)
   }
-  const 猜 = !封.選.length ? 封.有猜 ? 'AI 也猜好了，你選完才會打開。' : '' : 封.猜.length ? 'AI 選之前猜的：' + 封.猜.map(y => `${第幾(y.名, 是封 ? '張' : '種')} ${y.把握}%，${y.為什麼}`).join('；') + '。' : ''
+  const 猜 = !封.選.length ? 封.有猜 ? T('AI 也猜好了，你選完才會打開。') : '' : 封.猜.length ? T`AI 選之前猜的：${封.猜.map(y => T`${話譯(第幾(y.名, 是封 ? '張' : '種'))} ${y.把握}%，${y.為什麼}`).join(T('；'))}。` : ''
   換(see, g, ...(猜 ? [元('p', 'low guess', 猜)] : []))
 }
+// 中文數字、英文數單字
+const 字數 = s => 語 === 'zh' ? s.trim().length : [...斷詞.segment(s)].filter(x => x.isWordLike).length
 function 畫稿(x, 舊) { // 一段一格，左邊你的、右邊比的，不一樣的有編號、畫線
   const 今 = 行(x.今), 新 = 上次稿 && 上次稿.字 !== x.今 ? new Set(今.filter(s => !上次稿.段.has(s))) : 上次稿?.新 ?? new Set(), 只 = 只看異(x), 頁 = []; 上次稿 = { 字: x.今, 段: new Set(今), 新 }
-  const 指 = (字, 處) => { 點的 = 點的?.段 === 字 ? null : { 處: `稿子，${處}`, 名: `稿子，${處}`, 段: 字, 原本: 字, 問: '這裡要怎麼改？' }; 畫(); if (點的) t.focus() }
-  const 點 = (字, 內, 處, 類 = '') => { const b = 按('', () => 指(字, 處), 'para' + 類 + (行(字).some(s => 新.has(s)) ? ' new' : '') + (點的?.段 === 字 ? ' pick' : ''), 處 + 字.slice(0, 20)); b.title = '點這段，在下面說哪裡要改'; const p = 元('span'); p.append(...內); b.append(p); return b }
+  const 指 = (字, 處) => { 點的 = 點的?.段 === 字 ? null : { 處: `稿子，${處}`, 名: T`稿子，${話譯(處)}`, 段: 字, 原本: 字, 問: T('這裡要怎麼改？') }; 畫(); if (點的) t.focus() }
+  const 點 = (字, 內, 處, 類 = '') => { const b = 按('', () => 指(字, 處), 'para' + 類 + (行(字).some(s => 新.has(s)) ? ' new' : '') + (點的?.段 === 字 ? ' pick' : ''), 處 + 字.slice(0, 20)); b.title = T('點這段，在下面說哪裡要改'); const p = 元('span'); p.append(...內); b.append(p); return b }
   if (!舊) { const d = 元('div', 'sheet'); 今.forEach((s, i) => d.append(點(s, [s], `第 ${i + 1} 段`))); return 換(see, d) }
   let k = 0, 段號 = 0; const 句 = []
   for (const [a, b] of 對齊(今, 行(舊.字))) {
     const 起 = 段號 + 1; if (a !== null) 段號 += 行(a).length
     if (a === b) { if (!只) { const w = 元('div', 'pair same'); w.append(元('i'), 點(a, [a], `第 ${起} 段`), 元('div', 'para old', b)); 頁.push(w) } continue }
     k++; const w = 元('div', 'pair'), 差 = a !== null && b !== null ? 比(切(a), 切(b)) : null, 內 = (s, 標) => [...段(s, 標, '').childNodes], 處 = `第 ${k} 處`
-    const 左 = a === null ? 元('div', 'para none', '你的沒有這一段') : 點(a, 內(a, 差?.A), 處), 右 = 元('div', 'para old' + (b === null ? ' none' : '')); 右.append(...(b === null ? [`${舊.鑰 === 'AI' ? 'AI ' : '以前'}沒有這一段`] : 內(b, 差?.B)))
-    const n = 按(String(k), () => a === null ? (點的 = { 處: `稿子，${處}`, 名: `稿子，${處}`, 原本: b, 問: '這一段要怎麼處理？' }, 畫(), t.focus()) : 指(a, 處), 'no', '號' + k); n.title = '改' + 處; w.append(n, 左, 右); 頁.push(w)
-    const 字們 = (邊, 整) => 整 !== null && !差 ? [整] : [...邊.querySelectorAll('mark')].map(m => m.textContent); if (b !== null) 句.push(...字們(右, a === null ? b : null).map(s => `拿掉「${s}」`)); if (a !== null) 句.push(...字們(左, b === null ? a : null).map(s => `加上「${s}」`))
+    const 左 = a === null ? 元('div', 'para none', T('你的沒有這一段')) : 點(a, 內(a, 差?.A), 處), 右 = 元('div', 'para old' + (b === null ? ' none' : '')); 右.append(...(b === null ? [舊.鑰 === 'AI' ? T('AI 沒有這一段') : T('以前沒有這一段')] : 內(b, 差?.B)))
+    const n = 按(String(k), () => a === null ? (點的 = { 處: `稿子，${處}`, 名: T`稿子，${話譯(處)}`, 原本: b, 問: T('這一段要怎麼處理？') }, 畫(), t.focus()) : 指(a, 處), 'no', '號' + k); n.title = T`改${話譯(處)}`; w.append(n, 左, 右); 頁.push(w)
+    const 字們 = (邊, 整) => 整 !== null && !差 ? [整] : [...邊.querySelectorAll('mark')].map(m => m.textContent); if (b !== null) 句.push(...字們(右, a === null ? b : null).map(s => T`拿掉「${s}」`)); if (a !== null) 句.push(...字們(左, b === null ? a : null).map(s => T`加上「${s}」`))
   }
   // 改得少就直接用一句話講出來，不用自己找
-  const 說 = !k ? '兩邊一樣' : 舊.鑰 !== 'AI' && 句.length <= 3 && 句.every(s => s.length < 34) ? `改了 ${k} 處：${句.join('，')}` : `${k} 處不一樣，畫線的就是不一樣的字`
-  const h = 元('div', 'names'), 說列 = 元('p', 'low', 說), 列 = 元('div', 'pair'), l = 元('b', '', `你的，${[x.史[0].名, `${x.今.trim().length} 字`].filter(Boolean).join('，')}`), r = 元('b', '', `${舊.鑰 === 'AI' ? 'AI 改的' : 舊.鑰 === x.史[1].鑰 && 舊.版 ? '上一版' : 舊.名}，${舊.字.trim().length} 字`)
-  if (舊.版) r.append(用回(x, 舊)); if (k) 說列.append(按(只 ? '一樣的也打開' : '只看不一樣的', () => { 法(x).只 = !只; 畫() }, 'link', '只')); 列.append(元('i'), l, r); h.append(說列, 列); 換(see, h, ...頁)
+  const 說 = !k ? T('兩邊一樣') : 舊.鑰 !== 'AI' && 句.length <= 3 && 句.every(s => s.length < (語 === 'zh' ? 34 : 60)) ? T`改了 ${k} 處：${句.join(T('，'))}` : T`${k} 處不一樣，畫線的就是不一樣的字`
+  const h = 元('div', 'names'), 說列 = 元('p', 'low', 說), 列 = 元('div', 'pair'), l = 元('b', '', T`你的，${[x.史[0].名, T`${字數(x.今)} 字`].filter(Boolean).join(T('，'))}`), r = 元('b', '', T`${舊.鑰 === 'AI' ? T('AI 改的') : 舊.鑰 === x.史[1].鑰 && 舊.版 ? T('上一版') : 舊.名}，${字數(舊.字)} 字`)
+  if (舊.版) r.append(用回(x, 舊)); if (k) 說列.append(按(只 ? T('一樣的也打開') : T('只看不一樣的'), () => { 法(x).只 = !只; 畫() }, 'link', '只')); 列.append(元('i'), l, r); h.append(說列, 列); 換(see, h, ...頁)
 }
 function 看處(x, 在) { // 跳到小結說的那一段，收起來的就打開
-  if (!行(x.今).some(p => p.includes(在))) return 提('找不到這一處，稿子可能改過了。')
+  if (!行(x.今).some(p => p.includes(在))) return 提(T('找不到這一處，稿子可能改過了。'))
   const 找 = () => [...see.querySelectorAll('button.para')].find(p => p.textContent.includes(在)); if (!找()) { 法(x).只 = false; 畫() }
   const p = 找(); if (!p) return; p.scrollIntoView({ block: 'center' }); p.classList.add('look'); setTimeout(() => p.classList.remove('look'), 2500)
 }
 function 畫史(x) {
   const b = 比誰(x)?.鑰 ?? '', 待 = 最新.待改.filter(y => y.格 !== undefined ? y.格 === x.號 : x.稿 ? !y.處.startsWith('封面') : x.封 && y.處.startsWith('封面')), 句 = 最新.作品.find(y => y.名 === 最新.名)?.句 ?? 0
   if (!要畫('史', 最新.名, x.鑰, b, x.史.map(h => [h.鑰, h.版, h.名, h.說, h.小]), 最新.點們.filter(p => p.格 === x.號), 待, 最新.在聽, 句)) return
-  const 開著 = new Set([...his.querySelectorAll('details[open]')].map(d => d.dataset.f)), 頁 = [元('h2', '', '怎麼改到這樣的')]
-  for (const y of 待.toReversed()) { const d = 元('div', 'v wait'); d.append(元('p', 't', y.送到 ? `${誰()} 正在改` : `存好了，等 ${誰()} 來拿`), 話行(y.話, 點們(x.號, 現版(x)).find(p => p.號 === y.號))); 頁.push(d) }
+  const 開著 = new Set([...his.querySelectorAll('details[open]')].map(d => d.dataset.f)), 頁 = [元('h2', '', T('怎麼改到這樣的'))]
+  for (const y of 待.toReversed()) { const d = 元('div', 'v wait'); d.append(元('p', 't', y.送到 ? T`${誰()} 正在改` : T`存好了，等 ${誰()} 來拿`), 話行(y.話, 點們(x.號, 現版(x)).find(p => p.號 === y.號))); 頁.push(d) }
   x.史.forEach((h, i) => {
     const d = 元('div', 'v' + (i ? h.鑰 === b ? ' cmp' : '' : ' cur'))
-    if (i) { const k = 按(h.名 + (h.鑰 === b ? '，正在比' : ''), () => h.鑰 === 'AI' ? 換看(x, 'AI') : 換看(x, '版', h.鑰), 't', h.鑰); k.title = '跟這一版比'; d.append(k) } else d.append(元('p', 't', [h.名, '現在'].filter(Boolean).join('，')))
+    if (i) { const k = 按(h.名 + (h.鑰 === b ? T('，正在比') : ''), () => h.鑰 === 'AI' ? 換看(x, 'AI') : 換看(x, '版', h.鑰), 't', h.鑰); k.title = T('跟這一版比'); d.append(k) } else d.append(元('p', 't', [h.名, T('現在')].filter(Boolean).join(T('，'))))
     const 舊點 = x.號 === undefined || !h.版 ? [] : 點們(x.號, h.版 - 1); if (舊點.some(p => h.話.includes(p.話))) d.append(...h.話.map(話 => 話行(話, 舊點.find(p => p.話 === 話)))); else d.append(元('p', 'q', h.說)); for (const s of h.小) d.append(...小結塊(x, s, 開著)); 頁.push(d)
   })
-  if (x.史.length === 1 && !待.length && x.今) 頁.push(元('p', 'low', '你說一句，改好就會多一版。'))
+  if (x.史.length === 1 && !待.length && x.今) 頁.push(元('p', 'low', T('你說一句，改好就會多一版。')))
   換(his, ...頁)
 }
 const 話行 = (話, 點) => { const p = 元('p', 'q'); if (點) p.append(元('i', 'pin', String(點.編))); p.append(引(話)); return p }
 function 小結塊(x, s, 開著) {
   const g = 元('p', 'low g'), b = 元('div', 'b'), d = 元('details', 'low'), 名 = `小結 ${s.編}`, 原本 = s.題 + ' ' + s.原因, 收了 = [s.收 ?? []].flat()
-  const 快 = 字 => 圖按(字 === '對' ? '勾' : '收', 字, async k => { k.disabled = true; if (await 送出(名, 原本, 字)) await 馬上讀(); else k.disabled = false }, '', 字 + s.編)
-  g.append(元('b', s.確認 ? '' : 'ask', s.確認 ? '為什麼：' : 'AI 猜的，對嗎？'), s.原因, 收了.length ? '（已收進訓練庫）' : ''); if (收了.length) g.title = 收了.map(f => f.replace(/\.md$/, '')).join('、')
+  const 快 = 字 => 圖按(字 === '對' ? '勾' : '收', T(字), async k => { k.disabled = true; if (await 送出(名, 原本, 字)) await 馬上讀(); else k.disabled = false }, '', 字 + s.編)
+  g.append(元('b', s.確認 ? '' : 'ask', s.確認 ? T('為什麼：') : T('AI 猜的，對嗎？')), s.原因, 收了.length ? T('（已收進訓練庫）') : ''); if (收了.length) g.title = 收了.map(f => f.replace(/\.md$/, '')).join('、')
   if (!收了.length) b.append(快(s.確認 ? '收進訓練庫' : '對'))
-  b.append((s.確認 ? 小按 : 圖按)(s.確認 ? '說' : '關', s.確認 ? '回這句' : '不對', () => { 點的 = { 處: 名, 名, 原本, 問: s.確認 ? '還想說什麼？' : '哪裡不對？' }; 畫(); t.focus() }, ...(s.確認 ? [] : ['']), '回' + s.編))
-  if (x.稿 && s.在) b.append(小按('找', '看這一處', () => 看處(x, s.在), '看' + s.編))
-  d.dataset.f = 名; d.open = 開著.has(名); d.append(元('summary', '', 'AI 當時怎麼猜'), 元('p', '', s.題), ...s.列.filter(r => r[0] !== '你').map(r => 元('p', '', `${r[0]}：${r[1]}，${r[2]}`)))
+  b.append((s.確認 ? 小按 : 圖按)(s.確認 ? '說' : '關', s.確認 ? T('回這句') : T('不對'), () => { 點的 = { 處: 名, 名: 話譯(名), 原本, 問: s.確認 ? T('還想說什麼？') : T('哪裡不對？') }; 畫(); t.focus() }, ...(s.確認 ? [] : ['']), '回' + s.編))
+  if (x.稿 && s.在) b.append(小按('找', T('看這一處'), () => 看處(x, s.在), '看' + s.編))
+  d.dataset.f = 名; d.open = 開著.has(名); d.append(元('summary', '', T('AI 當時怎麼猜')), 元('p', '', s.題), ...s.列.filter(r => r[0] !== '你').map(r => 元('p', '', T`${r[0]}：${r[1]}，${r[2]}`)))
   if (收了.length) d.append(b)
   return 收了.length ? [g, d] : [g, b, d] // 收好的就不用再按，按鈕收起來
 }
 function 畫打(x) {
-  const 名 = 點的?.名 ?? x.名, 問 = 點的?.問 ?? (x.稿 ? '整篇要怎麼改？也可以先點一段' : x.三 && !x.三.選.length ? '選一張，或打字說「1 的圖加 2 的字」' : x.今?.版 && !x.掉 && !x.多 && 看(x) !== '選' ? '這張哪裡要改？也可以直接點圖' : '這張哪裡要改？')
+  const 名 = 點的?.名 ?? x.名, 問 = 點的?.問 ?? (x.稿 ? T('整篇要怎麼改？也可以先點一段') : x.三 && !x.三.選.length ? T('選一張，或打字說「1 的圖加 2 的字」') : x.今?.版 && !x.掉 && !x.多 && 看(x) !== '選' ? T('這張哪裡要改？也可以直接點圖') : T('這張哪裡要改？'))
   off.hidden = !點的; if (who.textContent !== 名) who.textContent = 名; if (t.placeholder !== 問) t.placeholder = 問
 }
 let 提到 = 0 // 沒送出去這種話要停久一點，不要一秒就被蓋掉
@@ -446,15 +464,15 @@ function 記錄() {
   if (Date.now() < 提到) return
   const y = 最新.意見.at(-1), 頭次 = 鑰們.記 === undefined; if (!要畫('記', 最新.名, y, 最新.在聽)) return
   if (!頭次 && !lib.hidden) 讀庫() // AI 回了，卡片可能改過
-  const 聽 = 最新.在聽 ? `${誰()} 在聽，送出就會收到。` : `${誰()} 沒在聽，送出會先存著。回對話說「看對稿的意見」就好。`
-  log.className = ''; log.textContent = !y ? 聽 : `${y.處}「${y.話}」${y.回覆 ? '，' + y.回覆 : y.送到 ? `，${誰()} 收到了，正在改` : '，存好了。' + 聽}`; log.title = log.textContent
+  const 聽 = 最新.在聽 ? T`${誰()} 在聽，送出就會收到。` : T`${誰()} 沒在聽，送出會先存著。回對話說「看對稿的意見」就好。`
+  log.className = ''; log.textContent = !y ? 聽 : T`${話譯(y.處)}「${話譯(y.話)}」` + (y.回覆 ? T('，') + 話譯(y.回覆) : y.送到 ? T`，${誰()} 收到了，正在改` : T('，存好了。') + 聽); log.title = log.textContent
 }
 
 async function 傳(路, d) {
   try {
     const r = await fetch(`/api/${路}?work=` + encodeURIComponent(最新.名), { method: 'POST', body: JSON.stringify(d) }); if (!r.ok) throw new Error(await r.text())
     return true
-  } catch (err) { 提('沒送出去，字還在。' + err.message); return false }
+  } catch (err) { 提(T('沒送出去，字還在。') + 話譯(err.message)); return false }
 }
 const 送出 = (處, 原本, 話, 格, 點) => { const x = 現(); return 傳('say', { 處, 跟誰比: 比誰(x)?.名 ?? '', 原本, 話, 格, 點 }) }
 let 送中 = false
@@ -483,7 +501,7 @@ addEventListener('pointermove', e => {
   if (橫) rail.scrollLeft += 位 < 框.left + 30 ? -8 : 位 > 框.right - 30 ? 8 : 0; else rail.scrollTop += 位 < 框.top + 30 ? -8 : 位 > 框.bottom - 30 ? 8 : 0
   const 別 = 可拖鈕().filter(b => b !== 拖.b), 後 = 別.find(b => { const q = b.getBoundingClientRect(); return 位 < (橫 ? q.left + q.width / 2 : q.top + q.height / 2) })
   if (後) { if (後.previousElementSibling !== 拖.b) 後.before(拖.b) } else if (別.length && 別.at(-1).nextElementSibling !== 拖.b) 別.at(-1).after(拖.b)
-  const 封 = 項.some(x => x.封 && x.今) ? 2 : 1; 可拖鈕().forEach((b, i) => { b.querySelector('span').textContent = `第 ${i + 封} 張` }) // 拖的時候數字跟著變
+  const 封 = 項.some(x => x.封 && x.今) ? 2 : 1; 可拖鈕().forEach((b, i) => { b.querySelector('span').textContent = T`第 ${i + 封} 張` }) // 拖的時候數字跟著變
 })
 const 能拖 = x => !!x.今 && !x.稿 && !x.掉 && !x.多 && !x.封, 可拖鈕 = () => [...rail.querySelectorAll('button')].filter(b => 項.some(x => x.鑰 === b.dataset.k && 能拖(x)))
 async function 放手(要) {
@@ -518,55 +536,56 @@ const 新牌 = { 開: false, 路: '', 名: '', 風格: '', 料: '', 送了: '' }
 libb.prepend(畫圖('書')); libb.className = 'ic'
 libb.onclick = async () => { await 讀庫(); lib.hidden = false; 畫庫(); lib.querySelector('button').focus() }
 function 關庫() { lib.hidden = true; libb.focus() }
-async function 讀庫() { try { const d = await (await fetch('/api/cards')).json(); 庫卡 = d.卡; 牌卡 = d.品牌; 格卡 = d.風格 ?? []; 畫庫() } catch { /* 下一次再讀 */ } }
+async function 讀庫() { try { const d = await (await fetch('/api/cards?lang=' + 語)).json(); 庫卡 = d.卡; 牌卡 = d.品牌; 格卡 = d.風格 ?? []; 畫庫() } catch { /* 下一次再讀 */ } }
 
+const 叫 = (卡們, 名) => 卡們.find(x => x.名 === 名)?.叫 ?? 名 // 名字是資料夾名；有別的語言的卡，畫面上用那張的標題
 const 選格 = (現在, 做, 前) => { // 一排樣張
   const g = 元('div', 'styles')
-  for (const x of 格卡) { const b = 按('', () => 做(x.名), '', 前 + x.名); if (x.圖) { const m = new Image(); m.src = '/api/style-img?name=' + encodeURIComponent(x.名); m.alt = ''; b.append(m) } else b.append(元('u', '', '沒有樣張')); b.append(x.名); b.title = x.一句話; b.setAttribute('aria-pressed', x.名 === 現在); g.append(b) }
+  for (const x of 格卡) { const b = 按('', () => 做(x.名), '', 前 + x.名); if (x.圖) { const m = new Image(); m.src = '/api/style-img?name=' + encodeURIComponent(x.名); m.alt = ''; b.append(m) } else b.append(元('u', '', T('沒有樣張'))); b.append(叫(格卡, x.名)); b.title = x.一句話; b.setAttribute('aria-pressed', x.名 === 現在); g.append(b) }
   return g
 }
 const 色塊 = 色 => { const g = 元('div', 'sw'); for (const c of 色) { const d = 元('div'), i = 元('i'); i.style.background = c.碼; d.append(i, 元('b', '', `${c.叫} ${c.碼}`), 元('span', 'low', c.用)); g.append(d) } return g }
-const 路們 = [['挑', '挑一種風格開始', '從現成的風格選一種，其他的 AI 幫你補'], ['讀', '讀我自己的資料', '給網址、logo 或以前的作品，AI 整理成你的品牌規則'], ['做', '從頭做一個', 'AI 問你幾個問題，出三張樣張給你選']]
+const 路們 = [['挑', T('挑一種風格開始'), T('從現成的風格選一種，其他的 AI 幫你補')], ['讀', T('讀我自己的資料'), T('給網址、logo 或以前的作品，AI 整理成你的品牌規則')], ['做', T('從頭做一個'), T('AI 問你幾個問題，出三張樣張給你選')]]
 function 做新牌() { // 只負責把你要的送給 AI，品牌規則是 AI 寫、你看過才算
   const w = 元('div', 'new'), 列 = 元('div', 'ways'), 欄 = (字, 件, k, 說) => { const l = 元('label', '', 字), f = 元(件); f.id = 'new-' + k; l.htmlFor = f.id; f.dataset.k = '新牌' + k; f.value = 新牌[k]; if (件 === 'textarea') f.rows = 4; f.maxLength = k === '名' ? 30 : 2000; if (說) f.placeholder = 說; f.oninput = () => { 新牌[k] = f.value; 算() }; return [l, f] }
   for (const [k, 字, 說] of 路們) { const b = 按('', () => { 新牌.路 = k; 畫庫() }, '', '路' + k); b.append(元('b', '', 字), 元('span', 'low', 說)); b.setAttribute('aria-pressed', 新牌.路 === k); 列.append(b) }
   w.append(列); if (!新牌.路) return w
-  const 送 = 按('送給 ' + 誰(), async () => {
+  const 送 = 按(T`送給 ${誰()}`, async () => {
     const 名 = 新牌.名.trim(), 料 = 新牌.料.trim(), 話 = { 挑: `做一個新的品牌「${名}」，用「${新牌.風格}」這種風格開始`, 讀: `做一個新的品牌「${名}」，讀我給的資料：\n${料}`, 做: `做一個新的品牌「${名}」，從頭做${料 ? '。我的想法：\n' + 料 : ''}` }[新牌.路]
-    送.disabled = true; if (await 傳('say', { 處: '新品牌', 話 })) { Object.assign(新牌, { 開: false, 路: '', 名: '', 風格: '', 料: '', 送了: 名 }); await 馬上讀(); 畫庫() } else { 送.disabled = false; 錯.textContent = '沒送出去，你填的還在，再按一次。' }
-  }, 'go', '送新牌'), 錯 = 元('p', 'low'), 算 = () => { const 有 = 牌卡.some(b => b.名 === 新牌.名.trim()); 送.disabled = !新牌.名.trim() || 有 || 新牌.路 === '挑' && !新牌.風格 || 新牌.路 === '讀' && !新牌.料.trim(); 錯.textContent = 有 ? '已經有同名的品牌了，換一個名字。' : '' }
-  w.append(...欄('品牌叫什麼', 'input', '名'))
-  if (新牌.路 === '挑') w.append(元('label', '', '挑一種'), 選格(新牌.風格, n => { 新牌.風格 = n; 畫庫() }, '新格'))
-  if (新牌.路 === '讀') w.append(...欄('資料在哪', 'textarea', '料', '一行一個。官網、粉專的網址，或電腦裡 logo、舊作品的位置'), 元('p', 'low', '給公開的網址，或這台電腦裡的檔案就好。不要給帳號密碼。'))
-  if (新牌.路 === '做') w.append(...欄('你是誰，想給人什麼感覺', 'textarea', '料', '說不出來就空著，AI 會問你'))
+    送.disabled = true; if (await 傳('say', { 處: '新品牌', 話 })) { Object.assign(新牌, { 開: false, 路: '', 名: '', 風格: '', 料: '', 送了: 名 }); await 馬上讀(); 畫庫() } else { 送.disabled = false; 錯.textContent = T('沒送出去，你填的還在，再按一次。') }
+  }, 'go', '送新牌'), 錯 = 元('p', 'low'), 算 = () => { const 有 = 牌卡.some(b => b.名 === 新牌.名.trim()); 送.disabled = !新牌.名.trim() || 有 || 新牌.路 === '挑' && !新牌.風格 || 新牌.路 === '讀' && !新牌.料.trim(); 錯.textContent = 有 ? T('已經有同名的品牌了，換一個名字。') : '' }
+  w.append(...欄(T('品牌叫什麼'), 'input', '名'))
+  if (新牌.路 === '挑') w.append(元('label', '', T('挑一種')), 選格(新牌.風格, n => { 新牌.風格 = n; 畫庫() }, '新格'))
+  if (新牌.路 === '讀') w.append(...欄(T('資料在哪'), 'textarea', '料', T('一行一個。官網、粉專的網址，或電腦裡 logo、舊作品的位置')), 元('p', 'low', T('給公開的網址，或這台電腦裡的檔案就好。不要給帳號密碼。')))
+  if (新牌.路 === '做') w.append(...欄(T('你是誰，想給人什麼感覺'), 'textarea', '料', T('說不出來就空著，AI 會問你')))
   算(); w.append(送, 錯); return w
 }
 function 畫庫() {
   if (lib.hidden || !最新 || !要畫('庫', 最新.名, 最新.照了, 最新.小結, 最新.品牌, 最新.品牌們, 最新.風格, 庫卡, 牌卡, 格卡, 我卡, [新牌.開, 新牌.路, 新牌.風格, 新牌.送了])) return
   const 開著 = new Set([...lib.querySelectorAll('details[open]')].map(d => d.dataset.f)), 摺 = (f, 字, ...內) => { const d = 元('details', 'low'); d.dataset.f = f; d.open = 開著.has(f); d.append(元('summary', '', 字), ...內); return d }
-  const 頭 = 元('header'); 頭.append(元('h2', '', 我卡 ? '我怎麼說話' : '這篇用哪個品牌'), 小按('關', '關掉', 關庫))
+  const 頭 = 元('header'); 頭.append(元('h2', '', 我卡 ? '我怎麼說話' : T('這篇用哪個品牌')), 小按('關', T('關掉'), 關庫))
   let 我 = []
 
   const s = 元('div', 'seg'), 用 = 牌卡.find(b => b.名 === 最新.品牌)
-  for (const n of 最新.品牌們) { const k = 按(n, async () => { if (n !== 最新.品牌 && await 傳('brand', { 名: n })) 馬上讀() }, '', '牌' + n); k.setAttribute('aria-pressed', n === 最新.品牌); s.append(k) }
-  const 新 = 圖按(新牌.開 ? '收起' : '加', 新牌.開 ? '先不做' : '做一個新的品牌', () => { 新牌.開 = !新牌.開; 新牌.送了 = ''; 畫庫() }, 'link', '新牌')
-  const 條們 = b => ['說什麼', '字', '說話', '不要'].filter(n => b[n].length).flatMap(n => { const u = 元('ul'); u.append(...b[n].map(x => 元('li', '', x))); return [元('h3', '', n), u] })
-  const 牌 = b => [元('p', 'low', b.狀態), 色塊(b.色), ...(簡 && b === 用 ? [摺('規' + b.名, '看怎麼說話、不能做什麼', ...條們(b))] : 條們(b))]
+  for (const n of 最新.品牌們) { const k = 按(叫(牌卡, n), async () => { if (n !== 最新.品牌 && await 傳('brand', { 名: n })) 馬上讀() }, '', '牌' + n); k.setAttribute('aria-pressed', n === 最新.品牌); s.append(k) }
+  const 新 = 圖按(新牌.開 ? '收起' : '加', 新牌.開 ? T('先不做') : T('做一個新的品牌'), () => { 新牌.開 = !新牌.開; 新牌.送了 = ''; 畫庫() }, 'link', '新牌')
+  const 條們 = b => ['說什麼', '字', '說話', '不要'].filter(n => b[n].length).flatMap(n => { const u = 元('ul'); u.append(...b[n].map(x => 元('li', '', x))); return [元('h3', '', T(n)), u] })
+  const 牌 = b => [元('p', 'low', b.狀態), 色塊(b.色), ...(簡 && b === 用 ? [摺('規' + b.名, T('看怎麼說話、不能做什麼'), ...條們(b))] : 條們(b))]
   const 卡 = (c, 照) => {
-    const d = 元('div', 'card'); d.append(元('b', '', c.題)); if (照) d.append(元('p', 'do', `${照.步}：${照.照}`)); d.append(元('p', '', c.一句話), 元('p', 'low', `用在：${c.何時}，${c.狀態}，品牌：${c.品牌}`))
-    d.append(摺(c.檔 + !!照, `你說過的 ${c.原話.length} 句`, ...c.原話.map(q => 元('blockquote', '', q)))); return d
+    const d = 元('div', 'card'); d.append(元('b', '', c.題)); if (照) d.append(元('p', 'do', T`${照.步}：${照.照}`)); d.append(元('p', '', c.一句話), 元('p', 'low', T`用在：${c.何時}，${c.狀態}，品牌：${T(c.品牌)}`))
+    d.append(摺(c.檔 + !!照, T`你說過的 ${c.原話.length} 句`, ...c.原話.map(q => 元('blockquote', '', q)))); return d
   }
   // 風格：這篇自己選的優先，沒選就照品牌平常用的
   const 牌格 = 用?.風格 ?? '', 今格 = 最新.風格 || 牌格, 這格 = 格卡.find(x => x.名 === 今格), 換格 = async n => { if (n !== 最新.風格 && await 傳('style', { 名: n })) 馬上讀() }, 列 = (題, 條) => { const u = 元('ul'); u.append(...條.map(x => 元('li', '', x))); return 條.length ? [元('h3', '', 題), u] : [] }
-  const 格區 = !格卡.length ? [] : [元('h2', 'next', '這篇用哪種風格'), 元('p', 'low', !今格 ? '還沒選。風格是圖長怎樣，品牌是你是誰，可以分開換。' : 最新.風格 && 最新.風格 !== 牌格 ? `這篇用「${今格}」${牌格 ? `，${用.名}平常用「${牌格}」` : ''}。` : `照${用.名}平常用的「${今格}」。`), 選格(今格, 換格, '格'),
-    ...(最新.風格 && 牌格 && 最新.風格 !== 牌格 ? [圖按('放回', `照${用.名}平常用的`, () => 換格(''), 'link', '照牌格')] : []), ...(這格 ? [元('p', '', 這格.一句話), 摺('格' + 這格.名, `看「${這格.名}」怎麼畫`, 元('p', 'low', [這格.適合 && `適合：${這格.適合}`, 這格.狀態].filter(Boolean).join('。')), 色塊(這格.色), ...列('怎麼畫', 這格.怎麼畫), ...列('不要', 這格.不要))] : [])]
+  const 格區 = !格卡.length ? [] : [元('h2', 'next', T('這篇用哪種風格')), 元('p', 'low', !今格 ? T('還沒選。風格是圖長怎樣，品牌是你是誰，可以分開換。') : 最新.風格 && 最新.風格 !== 牌格 ? 牌格 ? T`這篇用「${叫(格卡, 今格)}」，${用.叫 ?? 用.名}平常用「${叫(格卡, 牌格)}」。` : T`這篇用「${叫(格卡, 今格)}」。` : T`照${用.叫 ?? 用.名}平常用的「${叫(格卡, 今格)}」。`), 選格(今格, 換格, '格'),
+    ...(最新.風格 && 牌格 && 最新.風格 !== 牌格 ? [圖按('放回', T`照${用.叫 ?? 用.名}平常用的`, () => 換格(''), 'link', '照牌格')] : []), ...(這格 ? [元('p', '', 這格.一句話), 摺('格' + 這格.名, T`看「${叫(格卡, 這格.名)}」怎麼畫`, 元('p', 'low', [這格.適合 && T`適合：${這格.適合}`, 這格.狀態].filter(Boolean).join(T('。'))), 色塊(這格.色), ...列(T('怎麼畫'), 這格.怎麼畫), ...列(T('不要'), 這格.不要))] : [])]
   const 照 = 最新.照了.map(z => [庫卡.find(c => c.檔 === z.卡), z]).filter(([c]) => c), 別牌 = 牌卡.filter(b => b !== 用)
   const 收 = 最新.小結.filter(x => x.收).length, 可 = 最新.小結.filter(x => x.確認 && !x.收).length
-  let 尾 = 庫卡.length ? [元('h3', '', '全部的訓練卡'), 摺('全卡', `${庫卡.length} 張，打開來看`, ...庫卡.map(c => 卡(c)))] : []
+  let 尾 = 庫卡.length ? [元('h3', '', T('全部的訓練卡')), 摺('全卡', T`${庫卡.length} 張，打開來看`, ...庫卡.map(c => 卡(c)))] : []
 
-  換(lib, 頭, ...我, s, ...(格卡.length ? [新] : []), ...(新牌.開 ? [做新牌()] : 新牌.送了 ? [元('p', 'do', `「${新牌.送了}」送出了。${誰()} 做好會先給你看，你說可以才算。`)] : []), ...(用 ? 牌(用) : [元('p', 'low', 最新.品牌 ? `找不到「${最新.品牌}」的規則` : '還沒選，按一個。')]), ...(別牌.length ? [元('h3', '', '別的品牌'), ...別牌.map(b => 摺('牌' + b.名, `看${b.名}的${/^草稿/.test(b.狀態 ?? '') ? `（${b.狀態}）` : ''}`, ...牌(b)))] : []),
-    ...格區, 元('h2', 'next', '這篇照了這幾張訓練卡'), ...(照.length ? 照.map(([c, z]) => 卡(c, z)) : [元('p', 'low', '這篇還沒有照到訓練庫的卡。')]),
-    元('h3', '', '這篇學到的'), 元('p', '', `${收} 件收進訓練庫，${可} 件你說過、還沒收，${最新.小結.length - 收 - 可} 件是 AI 猜的、等你點頭。`), ...尾)
+  換(lib, 頭, ...我, s, ...(格卡.length ? [新] : []), ...(新牌.開 ? [做新牌()] : 新牌.送了 ? [元('p', 'do', T`「${新牌.送了}」送出了。${誰()} 做好會先給你看，你說可以才算。`)] : []), ...(用 ? 牌(用) : [元('p', 'low', 最新.品牌 ? T`找不到「${最新.品牌}」的規則` : T('還沒選，按一個。'))]), ...(別牌.length ? [元('h3', '', T('別的品牌')), ...別牌.map(b => 摺('牌' + b.名, T`看${b.叫 ?? b.名}的` + (/^(草稿|draft)/i.test(b.狀態 ?? '') ? T`（${b.狀態}）` : ''), ...牌(b)))] : []),
+    ...格區, 元('h2', 'next', T('這篇照了這幾張訓練卡')), ...(照.length ? 照.map(([c, z]) => 卡(c, z)) : [元('p', 'low', T('這篇還沒有照到訓練庫的卡。'))]),
+    元('h3', '', T('這篇學到的')), 元('p', '', T`${收} 件收進訓練庫，${可} 件你說過、還沒收，${最新.小結.length - 收 - 可} 件是 AI 猜的、等你點頭。`), ...尾)
 }
 
 // 去訓練庫再回來，打到一半的字和正在看的那張還在
@@ -577,10 +596,10 @@ function 接回() {
 let 斷 = false, 接過 = false
 async function 馬上讀() {
   try {
-    const 要 = 哪件, r = await fetch('/api/work?work=' + encodeURIComponent(要)); if (r.status === 404) { turn.textContent = '還沒有作品，跟 AI 說「開始對稿」'; return }
+    const 要 = 哪件, r = await fetch(`/api/work?work=${encodeURIComponent(要)}&lang=${語}`); if (r.status === 404) { turn.textContent = T('還沒有作品，跟 AI 說「開始對稿」'); return }
     if (!r.ok) throw new Error(await r.text())
     const d = await r.json(); if (要 !== 哪件) return; if (斷) { 斷 = false; 提到 = 0; 鑰們.記 = '' } 收到(d); if (!接過) { 接過 = true; 接回() }
-  } catch (e) { console.error(e); 斷 = true; 提('畫面停住了，請跟 AI 說「對稿畫面重開」。') }
+  } catch (e) { console.error(e); 斷 = true; 提(T('畫面停住了，請跟 AI 說「對稿畫面重開」。')) }
 }
 async function 讀() { await 馬上讀(); setTimeout(讀, 1000) }
 讀()

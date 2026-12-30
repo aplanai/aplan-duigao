@@ -1,11 +1,30 @@
 # 對稿：給 AI 看的做法
 
+> For English-speaking users: these instructions are for you, the AI. Follow them as written, but talk to the user and write every draft, reply, takeaway and card in the user's language. See 「語言」 below.
+
 這是一個本機網頁工具。使用者在畫面上看稿子、說哪裡不對；**改稿子、猜原因、收卡片的是你**。畫面不會自己改稿，沒有你在旁邊等意見，它就只能看。
 
 用使用者的語言回覆，說白話，不要丟檔名和指令給他。
 
+## 語言
+畫面有中文和英文，照瀏覽器的語言開，右上角可以切。**你寫給使用者看的，一律用他的語言**：稿子、`題`、`reply` 的兩句話、小結的 `題`、`原因`、`列` 裡你猜的那幾句、卡片。
+
+- 檔名、欄位名、`"處"` 的值照這份寫的中文，不要翻，不然工具讀不到。`列` 裡第一格的「你」「AI」也不要改。
+- 英文使用者說的話對到這裡：Open Duigao＝打開對稿；start a new piece＝開一件新的；check my notes＝看對稿的意見；reopen Duigao＝對稿畫面重開。畫面上的 Right、Save to taste cards，送來還是「對」「收進訓練庫」；Not quite 會請他打字，送來的是他的話。
+- 工具自己送來的話是中文（例如「選第 2 張」「改成 水彩」），畫面上會翻，你看懂就好，回覆用他的語言。
+- 卡片可以整張用英文寫，標題名字換成：
+
+| 中文 | English |
+|---|---|
+| 一句話、什麼時候用、狀態、品牌、風格、適合 | In one line, When to use, Status, Brand, Style, Good for |
+| 顏色、怎麼畫、不要 | Colors, How to draw it, Never |
+| 說什麼、字、說話 | What it talks about, Type, Voice |
+
+- 附的樣本旁邊有 `.en.md`，英文畫面讀那一份。使用者自己的卡只要一份，用他的語言寫，不用做兩份。
+- 新品牌的狀態，英文寫 `Draft, waiting for you`，他說可以才改成 `Ready to use`。
+
 ## 使用者說「打開對稿」
-1. 在這個資料夾，放背景跑 `node tool/server.mjs open`。顯示埠被占用，通常是他自己點「點兩下打開」開著了，直接用，不要關掉重開。
+1. 在這個資料夾，放背景跑 `node tool/server.mjs open`。顯示埠被占用，通常是他自己點「點兩下打開」或 `open-duigao.cmd` 開著了，直接用，不要關掉重開。
 2. 給他網址 `http://localhost:4816/`，你能開瀏覽器就直接幫他打開。
 3. 放背景跑 `node tool/server.mjs wait`，等他說話。不寫作品名就是每一件都等，他切到哪一件說話都收得到。
 
@@ -115,7 +134,7 @@
 | `封面.json` | `{"選": [], "圖": [{"名": "1", "圖": "a.png", "說": "一句話"}], "猜": [{"名": "1", "把握": 45, "為什麼": "…"}]}` |
 | `版本/`、`意見.jsonl` | 工具自己寫的，不要動 |
 
-圖用 PNG、JPG 或 WebP。不會寫就看 `示範/`：稿子看 `第一次做果醬`，點圖看 `搬到山邊一年`，封面三選一看 `三十歲學打鼓`，品牌和換順序看 `五坪的書店`，影片分鏡看 `半夜的麵攤`。
+圖用 PNG、JPG 或 WebP。不會寫就看 `示範/`：稿子看 `第一次做果醬`（英文的是 `My first jam`），點圖看 `搬到山邊一年`，封面三選一看 `三十歲學打鼓`，品牌和換順序看 `五坪的書店`，影片分鏡看 `半夜的麵攤`。
 
 `設定.json` 不一定要有。想把資料放別的地方，或換埠號才寫：
 
@@ -130,4 +149,4 @@
 - `作品/`、`訓練卡/`、`品牌/`、`風格/` 是使用者自己的東西，不要推到公開的地方。
 
 ## 改工具
-只用 Node 內建的東西，不裝套件。程式在 `tool/server.mjs`，畫面在 `tool/page.html`，樣子只在 `tool/look/`。改了 `server.mjs` 要重開才會生效，改畫面重新整理就好。
+只用 Node 內建的東西，不裝套件。程式在 `tool/server.mjs`，畫面在 `tool/page.html`，樣子只在 `tool/look/`，別的語言在 `tool/lang/`（畫面上加了新的字，那邊也要補）。改了 `server.mjs` 要重開才會生效，改畫面重新整理就好。

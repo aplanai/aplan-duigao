@@ -20,32 +20,37 @@ const 設定 = { 訓練庫: '訓練卡', 品牌: '品牌', 風格: ['風格'], �
 const 埠 = Number(process.env.SIDE_PORT) || 設定.埠 || 4816, 網址 = `http://localhost:${埠}`
 const 庫 = join(根, 設定.訓練庫), 牌夾 = join(根, 設定.品牌)
 const 子夾 = d => existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter(x => x.isDirectory()).map(x => x.name) : []
-function 作品們() { // 名字 → 資料夾。最近改過的排前面，示範排最後
+function 作品們(語) { // 名字 → 資料夾。最近改過的排前面，示範排最後；示範裡，跟畫面同一種語言的先排
   const 全 = []
   for (const 樣 of 設定.作品) {
     const [頭, 尾] = 樣.split('/*') // 「../任務/*/對稿」：每個任務底下的 對稿 資料夾，名字用任務的
     for (const n of 子夾(join(根, 頭))) {
       const d = join(根, 頭, n, 尾 ?? '')
       const 稿 = [檔(d, '你的'), 檔(d, '你的格')].filter(existsSync) // 有文字或有格子，其中一種就算
-      if (稿.length) 全.push({ 名: n, 夾: d, 時: 頭 === '示範' ? 0 : Math.max(...稿.map(f => statSync(f).mtimeMs)) })
+      if (稿.length) 全.push({ 名: n, 夾: d, 時: 頭 === '示範' ? 0 : Math.max(...稿.map(f => statSync(f).mtimeMs)), 別語: 頭 === '示範' && (讀(join(d, '對稿.json'), '{}').語言 ?? 'zh') !== (語 || 'zh') })
     }
   }
-  return 全.sort((a, b) => b.時 - a.時)
+  return 全.sort((a, b) => b.時 - a.時 || a.別語 - b.別語)
 }
 // 稿子可以放在別的地方：在作品資料夾放 對稿.json，寫 {"你的": "../稿子.txt", "圖夾": "../圖卡"}
 const 檔 = (d, 哪份) => { const m = 讀(join(d, '對稿.json'), '{}')[哪份]; return join(d, m ?? (哪份 === '圖夾' ? '圖' : 哪份.replace(' ', '') + (哪份.endsWith('格') ? '.json' : '.txt'))) }
 const 夾 = 名 => { const x = 作品們().find(x => x.名 === 名); if (!x) throw new Error(`找不到作品「${名}」`); return x.夾 }
-const 欄位 = t => n => t.match(new RegExp(`^- \\*\\*${n}\\*\\*[：:]\\s*(.+)$`, 'm'))?.[1] ?? ''
+// 卡片可以整張用英文寫，標題名字照這張表。別的語言的卡放在旁邊，檔名多一個語言（速查.en.md），畫面是那種語言才讀它
+const 英文 = { 一句話: 'In one line', 什麼時候用: 'When to use', 狀態: 'Status', 品牌: 'Brand', 風格: 'Style', 適合: 'Good for', 顏色: 'Colors', 怎麼畫: 'How to draw it', 不要: 'Never', 說什麼: 'What it talks about', 字: 'Type', 說話: 'Voice' }
+const 或 = n => 英文[n] ? `(?:${n}|${英文[n]})` : n
+const 語檔 = (f, 語) => { const g = /^[a-z]{2}$/.test(語 ?? '') ? f.replace(/\.md$/, `.${語}.md`) : f; return existsSync(g) ? g : f }
+const 題叫 = (f, t) => /\.[a-z]{2}\.md$/.test(f) ? t.match(/^# (.+)$/m)?.[1] : undefined // 別的語言的卡，畫面上用它自己的標題
+const 欄位 = t => n => t.match(new RegExp(`^- \\*\\*${或(n)}\\*\\*[：:]\\s*(.+)$`, 'm'))?.[1] ?? ''
 // 品牌規則：一個品牌一個資料夾，裡面一頁 速查.md。只讀，工具裡不寫死任何品牌的顏色
 const 品牌們 = () => 子夾(牌夾).filter(n => existsSync(join(牌夾, n, '速查.md')))
-function 品牌卡() {
+function 品牌卡(語) {
   const 白 = s => s.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`]/g, '').trim()
   return 品牌們().map(名 => {
-    const t = 字(join(牌夾, 名, '速查.md')).replace(/\r/g, ''), 欄 = 欄位(t)
-    const 段 = n => t.split(/^## /m).slice(1).find(x => new RegExp(`^${n}(：|\\n)`).test(x)) ?? ''
+    const f = 語檔(join(牌夾, 名, '速查.md'), 語), t = 字(f).replace(/\r/g, ''), 欄 = 欄位(t)
+    const 段 = n => t.split(/^## /m).slice(1).find(x => new RegExp(`^${或(n)}(：|\\n)`).test(x)) ?? ''
     const 條 = n => [...段(n).matchAll(/^- (.+)$/gm)].map(m => 白(m[1]))
     const 色 = 段('顏色').split('\n').filter(x => x.startsWith('|')).map(x => x.split('|').slice(1, 4).map(白)).filter(x => /^#[0-9A-Fa-f]{6}$/.test(x[1])) // 色碼格式不對的不送出去
-    return { 名, 一句話: 白(欄('一句話')), 狀態: 白(欄('狀態')), 風格: 白(欄('風格')), 色: 色.map(([叫, 碼, 用]) => ({ 叫, 碼, 用: 用 ?? '' })), 說什麼: 條('說什麼'), 字: 條('字'), 說話: 條('說話'), 不要: 條('不要') }
+    return { 名, 叫: 題叫(f, t), 一句話: 白(欄('一句話')), 狀態: 白(欄('狀態')), 風格: 白(欄('風格')), 色: 色.map(([叫, 碼, 用]) => ({ 叫, 碼, 用: 用 ?? '' })), 說什麼: 條('說什麼'), 字: 條('字'), 說話: 條('說話'), 不要: 條('不要') }
   })
 }
 function 選品牌(名, 要) { // 寫進作品的 對稿.json。只收資料夾裡真的有的名字
@@ -55,13 +60,13 @@ function 選品牌(名, 要) { // 寫進作品的 對稿.json。只收資料夾�
 }
 // 風格卡：圖長怎樣。一種一個資料夾，裡面 風格.md 和一張 樣張。品牌是「你是誰」，風格是「圖怎麼畫」，一個品牌可以換不同風格
 const 樣張名 = ['樣張.webp', '樣張.jpg', '樣張.png']
-function 風格們() {
+function 風格們(語) {
   const 全 = new Map()
   for (const 夾名 of [設定.風格].flat()) for (const 名 of 子夾(join(根, 夾名))) {
     const d = join(根, 夾名, 名), f = join(d, '風格.md'); if (全.has(名) || !existsSync(f)) continue
-    const t = 字(f).replace(/\r/g, ''), 欄 = 欄位(t), 段 = n => (t.split(/^## /m).slice(1).find(x => x.startsWith(n + '\n')) ?? '').split('\n').slice(1), 條 = n => 段(n).filter(l => l.startsWith('- ')).map(l => l.slice(2).replace(/\*\*|`/g, ''))
+    const 讀的 = 語檔(f, 語), t = 字(讀的).replace(/\r/g, ''), 欄 = 欄位(t), 段 = n => (t.split(/^## /m).slice(1).find(x => new RegExp(`^${或(n)}\\n`).test(x)) ?? '').split('\n').slice(1), 條 = n => 段(n).filter(l => l.startsWith('- ')).map(l => l.slice(2).replace(/\*\*|`/g, ''))
     const 色 = 段('顏色').filter(l => l.startsWith('|')).map(l => l.split('|').slice(1, 4).map(x => x.replace(/`/g, '').trim())).filter(x => /^#[0-9A-Fa-f]{6}$/.test(x[1])).map(([叫, 碼, 用]) => ({ 叫, 碼, 用: 用 ?? '' }))
-    const 圖 = 樣張名.map(x => join(d, x)).find(existsSync); 全.set(名, { 名, 一句話: 欄('一句話'), 適合: 欄('適合'), 狀態: 欄('狀態'), 色, 怎麼畫: 條('怎麼畫'), 不要: 條('不要'), 圖 })
+    const 圖 = 樣張名.map(x => join(d, x)).find(existsSync); 全.set(名, { 名, 叫: 題叫(讀的, t), 一句話: 欄('一句話'), 適合: 欄('適合'), 狀態: 欄('狀態'), 色, 怎麼畫: 條('怎麼畫'), 不要: 條('不要'), 圖 })
   }
   return [...全.values()]
 }
@@ -70,10 +75,10 @@ function 選風格(名, 要) { // 寫進作品的 對稿.json。空的就是照�
   if (設(名, '風格', 要)) 記(名, { 號: 新號(名), 處: '風格', 話: 要 ? '改成 ' + 要 : '照品牌平常用的', 從: '畫面' })
   return true
 }
-function 卡片們() { // 只讀，不改訓練庫
+function 卡片們(語) { // 只讀，不改訓練庫
   if (!existsSync(庫)) return []
-  return readdirSync(庫).filter(f => f.endsWith('.md') && f !== '說明.md').map(f => {
-    const t = 字(join(庫, f)).replace(/\r/g, ''), 欄 = 欄位(t)
+  return readdirSync(庫).filter(f => f.endsWith('.md') && !/\.[a-z]{2}\.md$/.test(f) && f !== '說明.md').map(f => {
+    const t = 字(語檔(join(庫, f), 語)).replace(/\r/g, ''), 欄 = 欄位(t)
     return { 檔: f, 題: t.match(/^# (.+)$/m)?.[1] ?? f, 一句話: 欄('一句話'), 何時: 欄('什麼時候用'), 狀態: 欄('狀態'), 品牌: 欄('品牌') || '都可以', 原話: [...t.matchAll(/(?:^> .+\n?)+/gm)].map(m => m[0].replace(/^> /gm, '').trim()) }
   })
 }
@@ -207,18 +212,19 @@ if (做 === 'reply') {
 } else if (做 === 'open') {
   const 上次聽 = {}, 送到了 = new Set()
   const 送 = (res, 碼, 類, 內容) => res.writeHead(碼, { 'content-type': 類 + '; charset=utf-8', 'cache-control': 'no-store' }).end(內容)
-  const 樣類 = { '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml' }
+  const 語檔類 = /^\/lang\/[a-z]{2}\.js$/, 樣類 = { '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml' }
   const 圖類 = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' }
   const 開著 = createServer(async (req, res) => {
     try {
       if (![`localhost:${埠}`, `127.0.0.1:${埠}`].includes(req.headers.host)) return 送(res, 403, 'text/plain', '只開給這台電腦')
-      const u = new URL(req.url, 網址), 路 = u.pathname, 全部 = 作品們(), 這 = u.searchParams.get('work') || 全部[0]?.名
+      const u = new URL(req.url, 網址), 路 = u.pathname, 語 = u.searchParams.get('lang') ?? '', 全部 = 作品們(語), 這 = u.searchParams.get('work') || 全部[0]?.名
       if (req.method === 'GET' && 路 === '/') return 送(res, 200, 'text/html', 字(join(工具, 'page.html')))
+      if (req.method === 'GET' && 語檔類.test(路)) { const f = join(工具, 'lang', basename(路)); return existsSync(f) ? 送(res, 200, 'text/javascript', 字(f)) : 送(res, 404, 'text/plain', '沒有這個檔') }
       if (req.method === 'GET' && 路.startsWith('/look/')) { // 樣子。只給 look 資料夾裡的
         const f = join(工具, 'look', basename(路)), 類 = 樣類[extname(f)]
         return 類 && existsSync(f) ? res.writeHead(200, { 'content-type': 類, 'cache-control': 'no-cache' }).end(readFileSync(f)) : 送(res, 404, 'text/plain', '沒有這個檔')
       }
-      if (req.method === 'GET' && 路 === '/api/cards') return 送(res, 200, 'application/json', JSON.stringify({ 卡: 卡片們(), 品牌: 品牌卡(), 風格: 風格們().map(x => ({ ...x, 圖: !!x.圖 })) }))
+      if (req.method === 'GET' && 路 === '/api/cards') return 送(res, 200, 'application/json', JSON.stringify({ 卡: 卡片們(語), 品牌: 品牌卡(語), 風格: 風格們(語).map(x => ({ ...x, 圖: !!x.圖 })) }))
       if (req.method === 'GET' && 路 === '/api/style-img') { // 風格卡的樣張，只給名字對得到的
         const f = 風格們().find(x => x.名 === u.searchParams.get('name'))?.圖
         return f ? res.writeHead(200, { 'content-type': 圖類[extname(f)], 'cache-control': 'no-cache' }).end(readFileSync(f)) : 送(res, 404, 'text/plain', '沒有這張圖')
@@ -267,7 +273,7 @@ if (做 === 'reply') {
         return res.writeHead(200, { 'content-type': 圖類[extname(f).toLowerCase()], 'cache-control': 'no-store' }).end(readFileSync(join(圖夾, basename(f))))
       }
       if (路 === '/api/work') return 送(res, 200, 'application/json', JSON.stringify({
-        名: 這, 作品: 全部.map(({ 名 }) => ({ 名, 句: 意見(名).filter(x => x.從 !== '按鈕').length })),
+        名: 這, 示範: !全部.find(x => x.名 === 這).時, 作品: 全部.map(({ 名 }) => ({ 名, 句: 意見(名).filter(x => x.從 !== '按鈕').length })),
         你的: 字(檔(家, '你的')), 'AI 改的': 字(檔(家, 'AI 改的')), 第一版: 字(檔(家, '第一版')),
         版本: 舊版(), 等你: 讀(join(家, '對稿.json'), '{}').等你 ?? '', 待改: 意見(這).filter(x => !x.回覆).map(x => ({ 號: x.號, 處: x.處, 格: x.格, 話: x.話, 文字稿: x.文字稿, 送到: 送到了.has(這 + '/' + x.號) })),
         照了: 讀(join(家, '照了.json')), 品牌: 讀(join(家, '對稿.json'), '{}').品牌 ?? '', 品牌們: 品牌們(), 風格: 讀(join(家, '對稿.json'), '{}').風格 ?? '',

@@ -3,6 +3,8 @@
    外面（房間）和裡面（檯面）各有一組顏色，字永遠在亮的檯面上讀。 */
 :root{--ink:#eceff0;--soft:#aab3b6;--red:#ffb066;--water:#ffd43a;--hair:#ffffff30;--hover:#ffffff17;--field:#464c4f;--desk:#33383a;--now:#fff;--was:#f7f1ea;--mine:#8fbcff;--onmain:#23282a;--r:6px;--pin:#ffd43a;--onpin:#23282a;--tip:#16191a;--ontip:#fff;--slip:0 0 0 1px #23282a24,0 5px 14px #23282a1c;--card:none;--go:#ffd43a;--ongo:#23282a;--pic:0 2px 10px #0004;
  --head:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:var(--head);--ui:var(--head)}
+/* 英文畫面先用英文字型，不然引號和撇號會變得很寬 */
+:root:lang(en){--head:"Segoe UI",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}:root:lang(en) h1{letter-spacing:.04em}:root:lang(en) textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body,#lib,#done,#done header{background:#33383a}
 option{color:#23282a;background:#fff}
 h1{font-weight:700;letter-spacing:.12em}h1::before{width:30px;height:24px;border-radius:4px;background:#fdfefc;box-shadow:0 0 14px #fffbe0b0,inset 0 0 0 2px #23282a}

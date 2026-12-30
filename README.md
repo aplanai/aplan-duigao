@@ -1,110 +1,106 @@
-# A計畫 對稿
+# A計畫 Duigao
 
-把你的稿子跟 AI 的稿子放在一起比，在畫面上說哪裡不對，AI 就去改。你說過的話會收成卡片，下次它先照著做。
+English | [繁體中文說明](README.zh-TW.md)
 
-![左邊是你的稿子，右邊是 AI 改的，不一樣的字有畫線](docs/draft.jpg)
+Put your draft next to the AI's draft, point at what feels wrong, and the AI fixes it. What you say is kept as cards, so next time it starts from your taste.
 
-「我覺得怪怪的，但說不出哪裡怪」是最難教給 AI 的事。對稿的做法是：先讓 AI 猜你會怎麼改，再跟你真的改的放在一起看。差在哪裡一眼就看得到，一次說清楚一點，AI 就會越來越懂你。
+![Your draft on the left, the AI's on the right, with the differences underlined](docs/draft.en.jpg)
 
-## 可以做什麼
+"Something feels off, but I can't say what" is the hardest thing to teach an AI. Duigao (對稿, "comparing drafts") has the AI guess how you would change its draft, then shows that guess next to what you really changed. You see the gap at a glance, explain a little at a time, and the AI gets to know you.
 
-- **比稿子**：一段一段並排，不一樣的字畫線。可以跟 AI 比，也可以跟自己的上一版比。
-- **比圖**：輪播、分鏡一張一張比。覺得哪裡怪，直接點圖上那個位置再打字。
-- **每一版都留著**：右邊看得到每一版是你說了哪句話才改的，隨時可以換回去。
-- **照你的樣子做**：右上角選品牌和風格。沒有自己的，可以挑一種現成的、讓 AI 讀你以前的東西，或從頭做一個。
-- **AI 猜為什麼**：改完它會猜你的理由，你按「對」或「不對」。你點頭的才收進訓練庫。
+## What it does
 
-![點圖上的位置說哪裡要改，舊的那一版留著你點過的地方](docs/image.jpg)
+- **Compare drafts**: paragraph by paragraph, with the differing words underlined. Compare with the AI's guess or with your own last version.
+- **Compare pictures**: carousels and storyboards, one slide at a time. Click the spot that bothers you and type.
+- **Keep every version**: see which comment led to which version, and go back whenever you like.
+- **Look like you**: choose a brand and a style. If you don't have one, start from a ready-made style, let the AI read your past work, or build one from scratch.
+- **Guess why**: after each change the AI guesses your reason. You say "Right" or "Not quite". Only what you confirm can be saved to your taste cards.
 
-## 需要什麼
+![Click a spot on the picture and say what's wrong](docs/image.en.jpg)
 
-- [Node.js](https://nodejs.org/)，選 LTS 版。工具本身不用再安裝別的東西。
-- 一個能在你電腦上讀寫檔案、跑指令的 AI，例如 [Claude Code](https://claude.com/claude-code)。改稿的是它，對稿只負責給你看、收你的話。
+## What you need
 
-我們在 Windows 11、Node.js 24、Claude Code 上試過。Mac 和其他 AI 還沒試，遇到問題歡迎開 Issue。
+- [Node.js](https://nodejs.org/), the LTS version. The tool itself needs nothing else installed.
+- An AI that can read and write files and run commands on your computer, such as [Claude Code](https://claude.com/claude-code). The AI does the rewriting. Duigao shows you the work and passes on what you say.
 
-## 怎麼開始
+We've used it on Windows 11 with Node.js 24 and Claude Code. Mac, Linux and other AI tools are untested. If you run into trouble, please open an issue.
 
-1. 按這一頁右上方綠色的 **Code → Download ZIP**，下載後按右鍵「解壓縮全部」。
-2. 到解壓縮出來的資料夾，點兩下 **`點兩下打開.cmd`**（Windows）。
-3. 瀏覽器會自己打開 `http://localhost:4816/`，看到五篇示範。
+## Getting started
 
-用的時候，跳出來的黑色視窗要留著，關掉它對稿就停了。Windows 如果跳出安全性警告，是因為檔案是從網路下載的；可以先用記事本打開看裡面寫什麼，放心再按「執行」。
+1. Click the green **Code** button at the top of this page, choose **Download ZIP**, and extract it.
+2. In the extracted folder, double-click **`open-duigao.cmd`** (Windows).
+3. Your browser opens `http://localhost:4816/` with a sample to explore.
 
-Mac 或 Linux：在這個資料夾打開終端機，輸入 `node tool/start.mjs`（還沒試過）。
+Keep the black window open while you use it. Closing it stops Duigao. Windows may show a security warning because the file came from the internet. You can open the file in Notepad first and run it once you're comfortable with what it does.
 
-這樣就能先逛示範。要 AI 真的改稿，再用 Claude Code 打開同一個資料夾，跟它說：
+On Mac or Linux, open a terminal in the folder and run `node tool/start.mjs` (untested).
 
-> 打開對稿
+That's enough to look around. To have the AI actually change things, open the same folder in Claude Code and say:
 
-![五篇示範的封面：紙雕、等角、包浩斯印刷、水彩、像素](docs/examples.jpg)
+> Open Duigao
 
-從左上角的選單換一篇，每一篇可以試不一樣的事：
+![The English sample, My first jam](docs/examples.en.jpg)
 
-| 示範 | 可以試什麼 |
+The page follows your browser's language, and the button at the top right switches between English and Chinese. There is one sample in English, "My first jam". The other five are in Chinese and show more features: pointing at pictures, choosing one of three covers, reordering slides, and a video storyboard. All the people and stories are made up, and the pictures were drawn with code.
+
+## Using it for your own work
+
+Tell the AI what you want to write, or paste in a draft you already have:
+
+> I want to write a post about learning to swim. Start a new piece in Duigao
+
+It writes a first draft, then quietly guesses how you'll change it. On the page:
+
+1. Click a paragraph, or just type, and say what's wrong. Plain words are fine: "this sounds like a lecture" is enough.
+2. When it's done, read the reason it guessed on the right and choose "Right" or "Not quite".
+3. If you want it that way from now on, choose "Save to taste cards".
+
+Before the next piece, the AI reads your taste cards first.
+
+## Making it yours
+
+Open "Brand, style, taste cards" at the top right, then "Make a new brand". There are three ways to begin:
+
+| What you have | Choose |
 |---|---|
-| 第一次做果醬 | 比稿子，看 AI 猜得對不對 |
-| 搬到山邊一年 | 點圖上的位置，說哪裡要改 |
-| 三十歲學打鼓 | 封面三張選一張，選完才看得到 AI 猜哪張 |
-| 五坪的書店 | 換順序、看成品、換品牌和風格 |
-| 半夜的麵攤 | 影片分鏡，有旁白和秒數 |
+| Nothing yet, and you want to start quickly | **Start from a style**: paper cut, isometric, Bauhaus, watercolor or pixel art |
+| A website, a page, a logo or past work | **Read my own material**: the AI turns it into your brand rules |
+| You want something new | **Start from scratch**: the AI asks a few questions and makes three samples to choose from |
 
-隨便點點看，在下面打一句話送出，AI 就會去改。示範裡的人和事都是編的，圖是用程式畫的。
+![Styles side by side, with how each one is drawn](docs/style.en.jpg)
 
-## 用在自己的稿子
+The AI shows you the result first, and it only counts once you say yes. You can change brand or style for each piece.
 
-跟 AI 說你要寫什麼，或把寫好的稿子貼給它：
+The pictures are made by whichever AI you use. A style card only tells it how to draw, so results vary and may not match the samples.
 
-> 我要寫一篇貼文，講我第一次學游泳，幫我開一件新的對稿
+## Where your things live
 
-它會先寫第一版，再偷偷猜你會怎麼改。然後你在畫面上：
+Everything is in this folder, in plain files. The tool and its folder names are written in Chinese:
 
-1. 點一段，或直接打字，說哪裡不對。不用說得很專業，「太像在教人」就可以。
-2. 等它改好，看右邊它猜的理由，按「對」或「不對」。
-3. 覺得以後都要這樣，按「收進訓練庫」。
-
-下一篇開始之前，AI 會先讀你的訓練卡。
-
-## 做成你的樣子
-
-按右上角「品牌、風格、訓練庫」，再按「做一個新的品牌」，有三條路：
-
-| 你有什麼 | 選哪一條 |
+| Folder | What's inside |
 |---|---|
-| 什麼都還沒有，想快點開始 | **挑一種風格開始**：紙雕、等角、包浩斯、水彩、像素 |
-| 有官網、粉專、logo 或以前的作品 | **讀我自己的資料**：AI 整理成你的品牌規則 |
-| 想做一個新的 | **從頭做一個**：AI 問你幾個問題，出三張樣張給你選 |
+| `作品/` | Your pieces: drafts, pictures and every version |
+| `訓練卡/` | Taste cards made from what you've said |
+| `品牌/` | Brands: who you are, your colors, your voice |
+| `風格/` | Styles: how pictures look. Five are included, and you can add your own |
+| `示範/` | Samples. Delete them when you're done |
 
-![風格放在一起選，選了哪種就看得到怎麼畫](docs/style.jpg)
+- The page only opens on your own computer, and Duigao itself doesn't send anything out.
+- The AI you use does the rewriting, so your drafts are handled under that AI's terms.
+- Your own pieces, taste cards, brands and styles are left out of git by default, so pushing to GitHub won't publish them by accident.
 
-AI 寫好會先給你看，你說可以才算數。以後每一篇都可以換品牌、換風格。
+## Changing how the tool looks
 
-圖是你用的那個 AI 畫的，風格卡只告訴它怎麼畫。畫得好不好，看你用哪一個，不一定跟示範一樣。
+The colors and feel of the page are all in `tool/look/skin.css`. Tell your AI what you'd like and ask it to change that file.
 
-## 你的東西放在哪
+## Adding a language
 
-都在這個資料夾裡，用記事本就打得開：
+The words on the page are in `tool/lang/`, one file per language. To add one, copy `en.js`, translate it, and ask your AI to add it to the language button in `tool/page.html`.
 
-| 資料夾 | 放什麼 |
-|---|---|
-| `作品/` | 你的每一篇稿子和圖，每一版都在 |
-| `訓練卡/` | 你說過的話整理成的卡片 |
-| `品牌/` | 你是誰：顏色、字、怎麼說話 |
-| `風格/` | 圖長怎樣：附了五種，也可以放你自己的 |
-| `示範/` | 五篇示範，看完可以刪 |
+## License
 
-- 畫面只有你這台電腦打得開，對稿不會把東西傳出去。
-- 不過改稿的是你用的那個 AI，稿子會照它的規定送去處理。
-- 你自己的作品、訓練卡、品牌和風格預設不會進 git，不小心推到 GitHub 也不會帶出去。
+[Apache License 2.0](LICENSE). Free to use, change and share, including for commercial work. Please keep the copyright notice and say which files you changed. The license doesn't cover the name "A計畫", so please give your own version a different name.
 
-## 換工具畫面的樣子
+## Who made this
 
-對稿這個畫面的顏色和質感都在 `tool/look/skin.css`，跟 AI 說你想要什麼感覺，請它改這個檔就好。
-
-## 授權
-
-[Apache License 2.0](LICENSE)。可以免費使用、修改、分享，商用也可以。請保留著作權聲明，改過的檔案要註明。授權不包含「A計畫」這個名稱，你改出來的版本請換一個自己的名字。
-
-## 誰做的
-
-A計畫，用 AI 做出自己的自動化。[YouTube](https://www.youtube.com/@aplanai)｜[Facebook](https://www.facebook.com/aplanai)
+A計畫, a Taiwanese community for people building their own automation with AI. [YouTube](https://www.youtube.com/@aplanai) | [Facebook](https://www.facebook.com/aplanai)

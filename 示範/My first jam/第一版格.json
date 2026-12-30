@@ -1,0 +1,27 @@
+[
+  {
+    "號": 1,
+    "圖": "cover.webp",
+    "題": "Cover",
+    "文字稿": "My first\nbatch of jam",
+    "封面": true
+  },
+  {
+    "號": 2,
+    "圖": "soup.webp",
+    "題": "Strawberry soup",
+    "文字稿": "Half the sugar,\nall soup\nI thought less sugar was healthier"
+  },
+  {
+    "號": 3,
+    "圖": "pot.webp",
+    "題": "The bottom of the pot",
+    "文字稿": "Cook it until\nyou see the pot\nDrag a spoon. The line should stay open"
+  },
+  {
+    "號": 4,
+    "圖": "jars.webp",
+    "題": "Three jars",
+    "文字稿": "Three jars,\ngave two away\nThe last one was gone in a week"
+  }
+]

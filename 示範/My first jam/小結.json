@@ -1,0 +1,56 @@
+[
+  {
+    "題": "The opening line",
+    "列": [
+      [
+        "你",
+        "Cut the beauty of slowing down. I was a mess that day",
+        ""
+      ],
+      [
+        "AI",
+        "Guessed the opening wasn’t catchy enough for you",
+        "Wrong"
+      ]
+    ],
+    "原因": "That’s not how the day went. Once it’s pretty, it’s no longer true.",
+    "確認": true,
+    "收": "寫自己遇到的事.md"
+  },
+  {
+    "題": "The part with mom",
+    "列": [
+      [
+        "你",
+        "This part is a lecture. Write what my mom actually said",
+        ""
+      ],
+      [
+        "AI",
+        "Guessed you didn’t want to teach anyone how to cook",
+        "Right"
+      ]
+    ],
+    "原因": "You’re telling your own story, not giving a cooking class.",
+    "確認": true,
+    "收": "寫自己遇到的事.md"
+  },
+  {
+    "題": "How long you stood there",
+    "列": [
+      [
+        "你",
+        "How long is a long time? I stood there for an hour and a half",
+        ""
+      ],
+      [
+        "AI",
+        "Guessed you like to spell out numbers",
+        "Not sure yet"
+      ]
+    ],
+    "原因": "With a number, people can tell how tired you were.",
+    "確認": false,
+    "在": "an hour and a half"
+  }
+]

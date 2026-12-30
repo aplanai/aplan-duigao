@@ -1,0 +1,68 @@
+{
+  "文字": [
+    {
+      "檔": "稿1.txt",
+      "話": [],
+      "時": "2026-12-30T13:52:31.502Z"
+    },
+    {
+      "檔": "稿2.txt",
+      "話": [
+        "Cut the beauty of slowing down. I was a mess that day"
+      ],
+      "時": "2026-12-30T13:52:31.598Z"
+    },
+    {
+      "檔": "稿3.txt",
+      "話": [
+        "This part is a lecture. Write what my mom actually said"
+      ],
+      "時": "2026-12-30T13:52:31.794Z"
+    },
+    {
+      "檔": "稿4.txt",
+      "話": [
+        "How long is a long time? I stood there for an hour and a half"
+      ],
+      "時": "2026-12-30T13:52:31.995Z"
+    }
+  ],
+  "格": {
+    "1": [
+      {
+        "圖": "圖1-1.webp",
+        "題": "Cover",
+        "文字稿": "My first\nbatch of jam",
+        "話": [],
+        "時": "2026-12-30T13:52:31.502Z"
+      }
+    ],
+    "2": [
+      {
+        "圖": "圖2-1.webp",
+        "題": "Strawberry soup",
+        "文字稿": "Half the sugar,\nall soup\nI thought less sugar was healthier",
+        "話": [],
+        "時": "2026-12-30T13:52:31.502Z"
+      }
+    ],
+    "3": [
+      {
+        "圖": "圖3-1.webp",
+        "題": "The bottom of the pot",
+        "文字稿": "Cook it until\nyou see the pot\nDrag a spoon. The line should stay open",
+        "話": [],
+        "時": "2026-12-30T13:52:31.502Z"
+      }
+    ],
+    "4": [
+      {
+        "圖": "圖4-1.webp",
+        "題": "Three jars",
+        "文字稿": "Three jars,\ngave two away\nThe last one was gone in a week",
+        "話": [],
+        "時": "2026-12-30T13:52:31.502Z"
+      }
+    ]
+  }
+}
