@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A計畫 對稿</title>
+<link id="icon" rel="icon" href="/look/icon.svg">
+<style>
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--hair) transparent}[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);color:var(--ink);font:16px/1.65 var(--ui)}
+p,h1,h2,h3{margin:0;font-weight:inherit}
+button,textarea,select{font:inherit;color:inherit}
+/* 按鈕：平常的沒有框，滑過去才有底；要按的那顆是實心 */
+button,select{cursor:pointer;border:0;background:none;border-radius:var(--r);min-height:34px;padding:3px 10px}
+button:hover,select:hover{background:var(--hover)}button:disabled{cursor:default;opacity:.55;background:none}
+button:focus-visible,textarea:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+summary{cursor:pointer}
+.link{color:var(--soft);text-decoration:underline;text-decoration-color:var(--hair);text-decoration-thickness:1.5px;text-underline-offset:5px}.link:hover{color:var(--ink)}
+.low{color:var(--soft);font-size:15px;line-height:1.55}
+
+/* 圖示 */
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ic{display:inline-flex;align-items:center;gap:6px}.ic svg{width:18px;height:18px}
+.link.ic{text-decoration:none;background:var(--hover)}.link.ic:hover{background:var(--hair)}
+.tip{position:relative;display:inline-grid;place-items:center;width:38px;padding:0}
+.tip::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);right:0;z-index:5;padding:2px 10px;border-radius:var(--r);background:var(--tip);color:var(--ontip);font:15px/1.6 var(--ui);white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none}.tip:hover::after,.tip:focus-visible::after{opacity:1;visibility:visible}
+.dragging,.dragging *{cursor:grabbing!important;user-select:none}
+#rail img{-webkit-user-drag:none}#rail .can{cursor:grab}#rail .drag{opacity:.3}#rail .drag img{box-shadow:0 0 0 2px var(--mine)}
+.ghost{position:fixed;left:0;top:0;z-index:9;pointer-events:none;padding:5px 3px 3px;min-height:0;font-size:15px;line-height:1.45;text-align:center}.ghost img,.ghost u{display:block;width:62px;aspect-ratio:4/5;object-fit:cover;margin:0 auto;border-radius:calc(var(--r)/2);box-shadow:0 12px 26px #0008;background:var(--field);rotate:-3deg}.ghost span{display:none}
+
+#bar{display:flex;align-items:center;gap:4px 12px;padding:10px 18px 8px}
+h1{font:900 21px/1.3 var(--head);white-space:nowrap;display:flex;align-items:center;gap:9px}h1::before{content:"";width:38px;height:38px}
+#works{color:var(--soft);min-width:0;max-width:260px;text-overflow:ellipsis}
+#turn{margin-left:auto;font-weight:700;display:flex;align-items:center;gap:9px;line-height:1.4}#turn::before{content:"";flex:none;width:17px;height:17px;border-radius:50%;background:var(--red)}
+#turn.ai{color:var(--soft);font-weight:500}#turn.ai::before{background:none;border:2.5px solid var(--water)}
+#libb,#swap{white-space:nowrap}
+
+#main{display:grid;grid-template-columns:92px minmax(0,1fr) 262px;min-height:0}
+#rail{overflow:auto;padding:4px 6px 12px 14px;display:flex;flex-direction:column;gap:3px;scrollbar-width:none}
+#rail button{flex:none;display:block;width:100%;min-height:0;padding:5px 3px 3px;font-size:15px;line-height:1.45;color:var(--soft);text-align:center}
+#rail img,#rail u{display:block;width:54px;aspect-ratio:4/5;object-fit:cover;margin:0 auto 3px;border-radius:calc(var(--r)/2);box-shadow:0 1px 4px #0003;background:var(--field)}#rail u{text-decoration:none;font-size:15px;line-height:1.3;padding:6px 3px;overflow:hidden}
+#rail .txt{padding:9px 3px}#rail .txt svg{display:block;margin:0 auto 2px}#rail .add{display:grid;place-items:center;gap:1px;width:62px;margin:4px auto 0;padding:8px 0 5px;border-radius:var(--r);box-shadow:inset 0 0 0 1.5px var(--hair)}#rail .gone img,#rail .gone u{opacity:.35}
+#rail [aria-current]{color:var(--ink);font-weight:700}#rail [aria-current] img,#rail [aria-current] u{box-shadow:0 0 0 2px var(--desk),0 0 0 4px var(--ink)}
+#rail .txt[aria-current]{background:var(--ink);color:var(--onmain)}#rail p{text-align:center;padding-top:6px}
+
+#mid{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0}
+#top{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:2px 22px 10px;min-height:48px}
+#top h2{font:900 23px/1.4 var(--head);white-space:nowrap}
+#top .sub{color:var(--soft);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act{display:flex;background:var(--field);border-radius:8px;box-shadow:var(--card)}.act:empty{display:none}.act button{color:var(--soft)}.act button:hover{color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:2px}#top .seg{margin-left:auto}
+.seg button{position:relative;color:var(--soft)}.seg [aria-pressed=true]{color:var(--ink);font-weight:700}
+.seg [aria-pressed=true]:not(.tip)::after{content:"";position:absolute;left:8px;right:4px;bottom:0;height:5px}
+#top .tip[aria-pressed=true]{background:var(--ink);color:var(--onmain)}#top .all{color:var(--soft);margin-left:4px}#top .all::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:1px;background:var(--soft);opacity:.45}#top .tip:hover{opacity:1}
+
+#see{container-type:size;overflow:auto;padding:2px 22px 22px;min-height:0}
+.sheet{position:relative;min-height:100%;border-radius:var(--r);padding:20px max(20px,calc(50% - 19em)) 80px;font:17px/1.85 var(--text)}
+.para{white-space:pre-line;overflow-wrap:anywhere;padding:10px 16px;font:17px/1.8 var(--text);border-radius:var(--r)}
+button.para{display:flex;align-items:flex-start;width:100%;text-align:left}button.para span{min-width:0}.sheet .para:hover,.same button.para:hover{background:var(--hover)}
+/* 一段一格：編號、你的、比的 */
+.pair{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);gap:0 12px;margin-bottom:12px}
+.pair:not(.same) .para{background-color:var(--now);box-shadow:var(--card)}.pair:not(.same) .old{background-color:var(--was)}
+.pair .none{background:none!important;box-shadow:inset 0 0 0 1.5px var(--hair)!important;color:var(--soft);font:16px/1.6 var(--ui)}
+.same .para{color:var(--soft);padding-top:2px;padding-bottom:2px}
+.no{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;background:var(--ink);color:var(--onmain);font-weight:700;margin-top:9px}.no:hover{background:var(--mine)}
+.pair .para.new{box-shadow:var(--card),inset 3px 0 0 var(--red)}.pair .para.pick,.pair .para.look,.sheet .pick,.sheet .look{box-shadow:0 0 0 3px var(--mine)}
+.names{position:sticky;top:-2px;z-index:1;margin:0 -4px 10px;padding:0 4px 6px}.names .pair{margin:0}.names p{padding-left:44px}
+.names b{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;min-height:34px;padding-left:16px;line-height:1.4}.names b:last-child{color:var(--red)}.names button{font-size:15px;min-height:30px}
+mark{color:inherit;background:none;font-weight:700;border-bottom:3px solid var(--mine)}.old mark,figure+figure mark{border-color:var(--red)}
+
+.pics{--under:76px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}.pics:has(.words p){--under:190px}.pics:has(.cut){--under:170px}
+.pics:has(.mine .ont){--under:266px}.pics:has(.mine .onh):not(:has(.mine .ont)){--under:130px}
+.pics figure{margin:0;min-height:0;display:grid;grid-row:span 4;grid-template-rows:subgrid}
+.pics figcaption{font-weight:700;display:flex;flex-wrap:wrap;gap:0 8px;align-items:center;align-content:end;min-height:36px;line-height:1.5;padding-bottom:8px}.pics figcaption:not(.now){font-weight:500;color:var(--soft)}.pics figcaption button{font-size:15px}.pics figcaption span{flex-basis:100%;margin-left:-10px}
+.pics .z{padding:0 0 14px;min-height:0;cursor:zoom-in;display:flex;justify-content:center;align-items:start}.pics .z:hover{background:none}
+.pics img{max-width:100%;max-height:max(200px,calc(100cqh - var(--under)));object-fit:contain;box-shadow:var(--pic);border-radius:calc(var(--r)/2)}
+.pics .y img{outline:3px solid var(--ink);outline-offset:3px}
+.pics .nopic{padding:50px 10px;text-align:center;color:var(--soft);border:1.5px dashed var(--hair);margin-bottom:14px}
+.face{position:relative;margin:0 auto 16px;--r:.8;aspect-ratio:var(--r);width:min(100%,calc(max(200px,100cqh - var(--under)) * var(--r)));user-select:none}.face.can{cursor:crosshair}
+.pics .face img{display:block;width:100%;height:100%;max-height:none}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pins i,.pin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pin);color:var(--onpin);font:700 15px/1 var(--ui)}
+.pins i{position:absolute;translate:-50% -50%;box-shadow:var(--pinring,0 1px 4px #0007);pointer-events:auto;cursor:default}.pins .now{animation:pin .22s ease-out;outline:3px solid color-mix(in srgb,var(--pin) 50%,#0000);outline-offset:3px;cursor:pointer}.pins .now::after{content:"✕";position:absolute;left:20px;top:-13px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#23282a;font:700 12px/1 var(--ui);box-shadow:0 1px 4px #0006}
+@keyframes pin{from{scale:1.7;opacity:0}}@media(prefers-reduced-motion:reduce){.pins .now{animation:none}}
+.pin{display:inline-grid;width:22px;height:22px;margin-right:6px;font-size:15px}
+.words{display:grid;gap:4px;align-content:start;padding-bottom:12px}.words p{white-space:pre-line;font:17px/1.7 var(--text)}.words .t{font-weight:700}.words .low{font:15px/1.55 var(--ui)}
+.cut{display:flex;gap:10px;align-items:end;padding-bottom:12px}.pics .cut img{width:64px;height:64px;object-fit:cover;box-shadow:0 1px 4px #0003;outline:0}
+.on{display:grid;gap:6px;align-content:start;padding-bottom:10px;width:100%;max-width:620px;margin:0 auto}.on:empty{padding:0}
+.onh{position:sticky;top:-2px;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;background:var(--desk);box-shadow:0 0 0 4px var(--desk)}.onh .tip{width:32px;min-height:32px;padding:0;margin-left:-8px}.on:not(.mine) .onh{color:var(--soft)}.onh .link{background:none}
+.ont{margin:0;padding:10px 16px;font:18px/1.75 var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+textarea.ont{field-sizing:content;width:100%;resize:none;border:0;border-radius:var(--r);color:var(--ink);background:var(--field);box-shadow:var(--card)}textarea.ont.chg{box-shadow:inset 0 0 0 1px var(--red),inset 0 -3px 0 var(--red)}
+.on .low:empty{display:none}
+.onh .go{color:var(--onmain);background:var(--ink);font-weight:700;min-height:36px}.onh .go:hover{background:var(--ink);opacity:.86}.onh [hidden]{display:none}
+.pics.many{grid-template-columns:repeat(2,minmax(0,1fr))}.pics.many .z img{max-height:40vh}
+.guess{padding-top:8px}
+
+#say{padding:4px 22px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+#log{grid-column:1/-1;color:var(--soft);font-size:15px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#log.bad{color:var(--red);white-space:normal}
+#say label{font:900 17px/1.4 var(--head)}
+#say textarea{height:46px;resize:none;border:0;border-radius:var(--r);background:var(--field);box-shadow:inset 0 0 0 1px var(--hair),inset 0 -2px 0 var(--water);padding:10px 14px;line-height:1.6}#say textarea::placeholder{color:var(--soft);opacity:1}
+#whom{display:flex;align-items:center;gap:4px}#say #off{width:28px;height:28px;padding:0;border-radius:50%;background:none;color:var(--red);font-size:15px}#say #off:hover{background:var(--offhover,var(--hover));opacity:1}#say #off[hidden]{display:none}
+#say button{height:46px;padding:0 24px;color:var(--onmain);background:var(--ink);font-weight:700}#say button:hover{opacity:.86}
+
+#his{overflow:auto;padding:4px 18px 24px 10px}
+#his h2{font:900 18px/1.4 var(--head);margin:7px 0 14px}
+.v{position:relative;padding:0 0 20px 24px}.v::before{content:"";position:absolute;left:4px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--water)}.v:not(:last-of-type)::after{content:"";position:absolute;left:8px;top:22px;bottom:-4px;width:1px;background:var(--hair)}
+.v.cur::before{left:1px;top:6px;width:15px;height:15px;background:var(--ink)}.v.cmp::before,.v.wait::before{background:none;left:1px;top:6px;width:15px;height:15px;border:2.5px solid var(--ink)}.v.wait::before{border-color:var(--water)}
+.v .t{display:block;padding:0;min-height:27px;color:var(--soft);text-align:left}button.t:hover{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px}.v.cmp .t,.v.cur .t{color:var(--ink);font-weight:700}
+.v .q{line-height:1.6;overflow-wrap:anywhere}.g{margin-top:6px}.g b{font-weight:700}.g b.ask{color:var(--red)}
+.b{display:flex;flex-wrap:wrap;gap:6px 4px;margin-top:7px}.b button{font-size:15px;min-height:32px;padding:1px 13px;background:var(--hover)}.b button:hover{background:var(--hair)}.b .tip{width:34px;padding:0}
+.v details{margin-top:4px}.v details p{line-height:1.5;margin:4px 0}
+
+#lib{position:fixed;inset:0 0 0 auto;width:min(620px,94vw);box-shadow:-12px 0 40px #0005;overflow:auto;padding:18px 26px 40px;z-index:3}
+#lib header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#lib h2{font:900 21px/1.4 var(--head)}#lib h3{font:900 17px/1.4 var(--head);margin:24px 0 8px}
+#lib ul{margin:0;padding-left:1.2em}
+/* 風格：一種一張樣張。做新品牌：先選哪一條路，再填 */
+#lib .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px;margin:10px 0}#lib .styles button{padding:0 0 4px;display:block;text-align:center;border-radius:var(--r);font-weight:500}#lib .styles img,#lib .styles u{display:grid;place-items:center;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r);margin-bottom:5px;background:var(--hover);text-decoration:none}#lib .styles [aria-pressed=true]{font-weight:700}#lib .styles [aria-pressed=true] img,#lib .styles [aria-pressed=true] u{outline:3px solid var(--red);outline-offset:2px}
+#lib .sw+details{margin-top:12px}#lib .new{margin:14px 0 6px;padding:16px 18px;border-radius:var(--r);background:var(--hover)}#lib .new .ways{display:grid;gap:8px;margin:0 0 14px}#lib .ways button{text-align:left;padding:10px 14px;border-radius:var(--r);line-height:1.5;box-shadow:inset 0 0 0 1px var(--hair)}#lib .ways button b{display:block}#lib .ways [aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--red)}#lib .new label{display:block;font-weight:700;margin:12px 0 5px}#lib .new input,#lib .new textarea{width:100%;font:17px/1.6 var(--ui);padding:9px 12px;border:0;border-radius:var(--r);background:var(--field);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair);resize:vertical}#lib .new .go{margin-top:14px;background:var(--go,var(--red));color:var(--ongo,var(--onmain));padding:8px 18px;border-radius:var(--r);font-weight:700}#lib .new .go:disabled{opacity:.4}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}.sw div{display:grid;grid-template-columns:36px 1fr;gap:0 10px;align-items:start;line-height:1.4}.sw i{grid-row:span 2;width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 1px var(--hair)}
+.go2{margin-top:30px;padding:9px 16px;color:var(--onmain);background:var(--ink);border-radius:var(--r);font-weight:700;text-decoration:none}.go2:hover{opacity:.86}
+#lib .next{margin:34px 0 10px;padding-top:22px;border-top:1px solid var(--hair)}.me1{font:18px/1.75 var(--text)}
+.me{border-bottom:1px solid var(--hair)}.me summary{padding:9px 0;color:var(--ink);font-size:17px;font-weight:700;cursor:pointer}.me blockquote{margin:6px 0 2px;padding:0 14px;border-left:2px solid var(--water)}.me p{margin:4px 0;padding-left:16px}.me .src{color:var(--soft);margin-bottom:12px}.me button{font-size:15px;min-height:32px;margin:0 0 12px 8px}
+.card{padding:11px 0;border-bottom:1px solid var(--hair);line-height:1.6}.card .do{font-weight:700}.card blockquote{margin:8px 0;padding:0 14px;border-left:2px solid var(--water);white-space:pre-line}
+#big{border:0;padding:0;background:none;max-width:96vw;max-height:96vh;color:var(--bigfg,#fff)}#big[open]{display:flex;gap:18px}#big figure{margin:0;min-width:0}#big img{display:block;max-width:100%;max-height:88vh}#big figcaption{text-align:center;padding-top:6px}#big::backdrop{background:#141716e6}
+#big .turn{align-self:center;flex:none;width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;background:#ffffff22}#big .turn:hover:not(:disabled){background:#ffffff44}#big .turn:disabled{opacity:.2}#big .turn svg{width:26px;height:26px}#big .redo{margin-left:12px;color:inherit;text-decoration-color:#ffffff80}
+/* 看成品：只有最新的圖和稿子 */
+#done{position:fixed;inset:0;z-index:4;overflow:auto;padding:0 30px 60px}
+#done header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:4px 14px;margin:0 -30px 14px;padding:12px 30px 10px}#done h2{font:900 23px/1.4 var(--head)}#done header .low{flex:1;min-width:0}
+#done .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,34%);gap:30px;align-items:start}#done .two.one{grid-template-columns:minmax(0,1fr)}
+#done .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}#done figure{margin:0}@media(min-width:901px) and (min-height:700px){#done .stay{position:sticky;top:66px}}
+#done .shots .z{display:block;width:100%;padding:0;cursor:zoom-in}#done .shots .z:hover{background:none}#done .shots img{display:block;width:100%;border-radius:calc(var(--r)/2);box-shadow:var(--pic)}#done .nopic{white-space:pre-line;padding:50px 14px;text-align:center;color:var(--soft);border:1.5px dashed var(--hair)}
+#done figcaption,#done .head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding-top:6px}#done figcaption button,#done .head button{font-size:15px;min-height:32px}#done figure p{font:17px/1.7 var(--text);white-space:pre-line}
+#done .read{position:relative;min-height:0;white-space:pre-line;overflow-wrap:anywhere;padding:24px 28px 46px;font:18px/1.9 var(--text);border-radius:var(--r)}
+@media(max-width:900px){#done .two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#done{padding:0 14px 40px}#done header{margin:0 -14px 10px;padding:10px 14px}#done .shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}#big .turn{width:40px;height:40px}#big[open]{gap:4px}}
+@media(max-width:760px){body{height:auto;display:block}#bar{flex-wrap:wrap}#works{max-width:52vw}#turn{margin-left:0;order:9;width:100%}#main{display:block}#rail{flex-direction:row}#rail button{width:66px}#mid{display:block}#see{container-type:normal;overflow:visible;padding:2px 12px 16px}#top,#say{padding-left:12px;padding-right:12px}.pair{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr);gap:0 6px}.no{width:24px;height:24px;font-size:15px}.para{padding-left:9px;padding-right:9px}.names{position:static}.names b{padding-left:4px}.names p{padding-left:0}.pics{gap:0 12px}.pics .z img{max-height:none}.face{width:100%}#say{position:sticky;bottom:0;z-index:2;background:var(--desk)}#whom{grid-column:1/-1}#say{grid-template-columns:minmax(0,1fr) auto}#his{padding:14px 16px 30px}}
+</style>
+<link id="light" rel="stylesheet" href="/look/skin.css">
+<script>
+let 簡 = true // 開源版：畫面簡單的那一種
+
+</script>
+</head>
+<body>
+<header id="bar"><h1>A計畫 對稿</h1><select id="works" aria-label="哪一件作品"></select><b id="turn" aria-live="polite">讀取中</b><button id="libb">品牌、風格、訓練庫</button></header>
+<div id="main">
+<nav id="rail" aria-label="這篇的每一張"></nav>
+<section id="mid"><div id="top"></div><div id="see"></div><form id="say"><div id="log" aria-live="polite"></div><div id="whom"><label for="t" id="who"></label><button type="button" id="off" aria-label="不點這裡了" title="不點這裡了" hidden>✕</button></div><textarea id="t"></textarea><button>送出</button></form></section>
+<aside id="his" aria-label="怎麼改到這樣的"></aside>
+</div>
+<aside id="lib" aria-label="品牌、風格、訓練庫" hidden></aside><section id="done" aria-label="看成品" hidden></section><dialog id="big" aria-label="放大看，按一下關掉"></dialog>
+<script>
+const 斷詞 = new Intl.Segmenter('zh-Hant', { granularity: 'word' })
+const 切 = s => [...斷詞.segment(s)].map(x => x.segment)
+const 行 = s => s.replace(/\r/g, '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean) // 空一行算一段
+
+// 找出兩串裡一樣的部分，回傳每個位置是不是一樣
+function 比(a, b) {
+  const n = a.length, m = b.length, t = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1))
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + a[i].length : Math.max(t[i + 1][j], t[i][j + 1])
+  const A = Array(n).fill(false), B = Array(m).fill(false)
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (a[i] === b[j]) { A[i++] = true; B[j++] = true } else if (t[i + 1][j] >= t[i][j + 1]) i++; else j++
+  }
+  return { A, B, 同: t[0][0] }
+}
+const 像 = (x, y) => x === y ? 1 : 2 * 比(切(x), 切(y)).同 / (x.length + y.length)
+
+// 找出最像的排法：一段對一段，或一邊兩段對另一邊一段；不像的各自一排
+function 對齊(L, R) {
+  const n = L.length, m = R.length, 走法 = [[1, 1], [2, 1], [1, 2]]
+  const 併 = (X, i, k) => X.slice(i, i + k).join('\n\n')
+  const t = Array.from({ length: n + 1 }, () => new Float64Array(m + 1)), 路 = Array.from({ length: n + 1 }, () => Array(m + 1))
+  for (let i = n; i >= 0; i--) for (let j = m; j >= 0; j--) {
+    if (i === n && j === m) continue
+    let 好 = -1
+    const 試 = (k, l, 分) => { const v = 分 + t[i + k][j + l]; if (v > 好) { 好 = v; 路[i][j] = [k, l] } }
+    for (const [k, l] of 走法) if (i + k <= n && j + l <= m) { const v = 像(併(L, i, k), 併(R, j, l)); if (v >= .25) 試(k, l, v * (k + l) / 2) }
+    if (i < n) 試(1, 0, 0)
+    if (j < m) 試(0, 1, 0)
+    t[i][j] = 好
+  }
+  const 排 = []
+  for (let i = 0, j = 0; i < n || j < m;) { const [k, l] = 路[i][j]; 排.push([k ? 併(L, i, k) : null, l ? 併(R, j, l) : null]); i += k; j += l }
+  return 排
+}
+function 段(字, 一樣, 邊) {
+  const p = document.createElement('p'); p.className = 邊
+  if (字 === null) { p.classList.add('none'); p.textContent = '沒有這一段'; return p }
+  if (!一樣) { p.textContent = 字; return p }
+  const w = 切(字)
+  for (let i = 0; i < w.length;) {
+    let j = i; while (j < w.length && 一樣[j] === 一樣[i]) j++
+    const s = w.slice(i, j).join('')
+    if (一樣[i]) p.append(s); else { const k = document.createElement('mark'); k.textContent = s; p.append(k) }
+    i = j
+  }
+  return p
+}
+const 元 = (名, 類, 字) => { const e = document.createElement(名); if (類) e.className = 類; if (字) e.textContent = 字; return e }
+const 按 = (字, 做, 類, k) => { const b = 元('button', 類, 字); b.type = 'button'; b.dataset.k = k ?? 字; b.onclick = () => 做(b); return b }
+// 圖示都自己畫，線條粗細一樣。單看就懂的只放圖示（滑過去有說明），會搞混的圖示加字
+const 圖示 = {
+  稿子: 'M5 3h7l3 3v11H5zM7.5 9.5h5M7.5 12.5h5', 往前: 'M10 16.5v-13M4.5 9L10 3.5 15.5 9', 往後: 'M10 3.5v13M4.5 11l5.5 5.5 5.5-5.5',
+  拿掉: 'M3.5 5.5h13M8 5.5v-2h4v2M5.3 5.5l.8 11h7.8l.8-11M8.4 8.7v4.8M11.6 8.7v4.8', 放大: 'M8.7 3.5a5.2 5.2 0 100 10.4 5.2 5.2 0 000-10.4zM12.5 12.5l4 4M8.7 6.5v4.4M6.500 8.7h4.4', 放回: 'M7.5 3.5L4 7l3.5 3.5M4 7h7.5a4.5 4.5 0 010 9H7', 加: 'M10 4v12M4 10h12',
+  現在: 'M5 3.5h10v13H5z', AI: 'M3 4.5h5.7v11H3zM11.3 4.5H17v11h-5.7z', 版: 'M4.2 7.2A6.6 6.6 0 113.4 10M3.6 3.8v3.6h3.6M10 6.6V10l2.4 1.6', 選: 'M2.5 5.5h4v9h-4zM8 5.5h4v9H8zM13.5 5.5h4v9h-4z',
+  成品: 'M3.5 3.5H9V9H3.5zM11 3.5h5.5V9H11zM3.5 11H9v5.5H3.5zM11 11h5.5v5.5H11z', 左: 'M12.5 4.5L7 10l5.500 5.500', 右: 'M7.500 4.500L13 10l-5.500 5.500',
+  書: 'M10 5.2C8.3 4 5.7 3.7 3 4v11.3c2.700-.3 5.300 0 7 1.200 1.700-1.200 4.300-1.500 7-1.200V4c-2.700-.3-5.300 0-7 1.200zM10 5.200v11.300', 說: 'M3.500 4h13v9.500H9.500L6 16.700v-3.200H3.500z', 勾: 'M4 10.500l4 4 8-9',
+  收起: 'M4.500 12.500L10 7l5.500 5.500', 打開: 'M4.500 7.500L10 13l5.500-5.500', 收: 'M5.500 3h9v14L10 13.500 5.500 17z', 找: 'M10 5.500a4.500 4.500 0 100 9 4.500 4.500 0 000-9zM10 2.500v3M10 14.500v3M2.500 10h3M14.500 10h3', 關: 'M4.500 4.500l11 11M15.500 4.500l-11 11',
+}
+const 畫圖 = 名 => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(e.namespaceURI, 'path'); e.setAttribute('viewBox', '0 0 20 20'); e.setAttribute('aria-hidden', 'true'); p.setAttribute('d', 圖示[名]); e.append(p); return e }
+const 圖按 = (圖, 字, 做, 類 = '', k = 字) => { const b = 按(字, 做, 類 + ' ic', k); b.prepend(畫圖(圖)); return b } // 圖示加字
+const 小按 = (圖, 字, 做, k = 字) => { const b = 按('', 做, 'tip', k); b.setAttribute('aria-label', 字); b.dataset.tip = 字; b.append(畫圖(圖)); return b } // 只有圖示
+function 換(容器, ...子) { // 重畫之後，鍵盤還停在同一顆按鈕上
+  const 前 = document.activeElement, k = 容器.contains(前) && 前.dataset.k, 游標 = k && 前.selectionStart
+  容器.replaceChildren(...子); if (k) [...容器.querySelectorAll('[data-k]')].find(b => { if (b.dataset.k !== k) return false; b.focus({ preventScroll: true }); if (b.tagName === 'TEXTAREA') b.setSelectionRange(游標, 游標); return true })
+}
+const 圖址 = (檔, 版) => `/api/img?${new URLSearchParams({ work: 最新.名, f: 檔, v: 版 })}`
+const 一張 = (x, 說) => { const m = new Image(); m.src = 圖址(x.圖, x.版); m.alt = 說; return m }
+const 改字的 = 話 => 話.startsWith('改了這張的字：'), 引 = 話 => 改字的(話) ? '你' + 話 : `你說「${話}」` // 直接改文字稿，不是講的
+const 說過 = (話, n) => 話.length ? [話.filter(x => !改字的(x)).map(x => `「${x}」`).join(''), ...話.filter(改字的)].filter(Boolean).map(x => (改字的(x) ? '你' : '你說') + x).join('。') : n === 1 ? 'AI 交的' : '你自己改的，或沒記到你說什麼'
+const 差欄 = ['圖', '題', '字', '秒'], 格一樣 = (a, b) => 差欄.every(k => (a[k] ?? '') === (b[k] ?? '')) && (!a.文字稿 || !b.文字稿 || a.文字稿 === b.文字稿)
+const 淨 = s => (s ?? '').replace(/[\s「」]/g, '')
+
+const 誰 = () => 'AI'
+let 最新 = null, 項 = [], 現鑰 = null, 點的 = null, 上次稿 = null, 哪件 = new URLSearchParams(location.search).get('work') ?? ''
+const 記得 = (k, 沒) => { try { return JSON.parse(localStorage.getItem(k)) ?? 沒 } catch { return 沒 } }, 記住 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* 存不了就這次有效 */ } }
+let 都看 = 記得('對稿.都看', null) // 上面那三顆按一次，稿子和每一張都一起變；重新打開也記得
+const 看法 = {} // 只有這一項不一樣的：看＝現在、AI、版、選；比＝跟哪一版（在右邊點的）；只＝只看不一樣的
+const 現 = () => 項.find(x => x.鑰 === 現鑰) ?? 項[0]
+const 法 = x => 看法[x.鑰] ??= {}
+const AI版 = x => x.史.find(v => v.鑰 === 'AI'), 舊版們 = x => x.史.slice(1).filter(v => v.鑰 !== 'AI')
+const 看 = x => { const 有 = { 現在: !!x.今, AI: !!AI版(x), 版: 舊版們(x).length > 0, 選: !!x.三 }, v = 法(x).看; return 有[v] ? v : x.三 && !x.三.選.length || !x.今 ? '選' : 都看 ? 有[都看] ? 都看 : '現在' : x.稿 && 有.AI ? 'AI' : 有.版 ? '版' : '現在' }
+const 哪版 = x => 舊版們(x).find(v => v.鑰 === 法(x).比) ?? 舊版們(x)[0], 比誰 = x => ({ AI: AI版(x), 版: 哪版(x) })[看(x)] ?? null
+const 只看異 = x => 法(x).只 ?? 看(x) === '版' // 跟以前的版比，通常只差一兩處，先只放不一樣的
+
+// 左邊每一項和它的歷史。史[0] 是現在，後面是以前每一版、AI 先猜的
+function 成項(全) {
+  const 留 = 全.格.你的.filter(g => !g.拿掉), AI = 全.格['AI 改的'].filter(g => !g.拿掉), 列 = []
+  const 掛 = (史, 小) => { for (const x of 小) { // 小結掛在它說的那一版：有寫「版」照寫的，沒寫就用你的原話去對
+    const 話 = 淨(x.列.find(r => r[0] === '你')?.[1]), v = 史.find(v => x.版 ? v.版 === x.版 : 話 && v.話.some(q => 淨(q).includes(話))) ?? 史[0]; v.小.push(x) } return 史 }
+  const 小結 = 全.小結.map((x, i) => ({ ...x, 編: i + 1 })), 舊 = (串, 現) => 串.map((v, i) => ({ ...v, 鑰: 'v' + (i + 1), 版: i + 1, 名: `第 ${i + 1} 版`, 說: 說過(v.話, i + 1), 小: [] })).slice(0, 現 ? -1 : undefined).reverse()
+  const 頭 = (串, 現, 沒) => ({ 鑰: '現', 版: 現 ? 串.length : 0, 名: 現 && 串.length > 1 ? `第 ${串.length} 版` : '', 話: 現 ? 串.at(-1).話 : [], 說: !串.length ? 沒 : 現 ? 說過(串.at(-1).話, 串.length) : '剛改的，還沒存成一版', 小: [] })
+  const 猜 = x => ({ 鑰: 'AI', 名: 'AI 先猜的', 說: '你開口之前，AI 猜你會改成這樣', 話: [], 小: [], ...x }), 初 = x => ({ 鑰: '初', 名: '第一版', 說: 'AI 交的', 話: [], 小: [], ...x })
+  if (全.你的.trim()) {
+    const v = 全.版本.文字, 史 = [{ ...頭(v, 全.版本.文現, '還沒改過'), 字: 全.你的 }, ...舊(v, 全.版本.文現)], a = 全['AI 改的'], b = 全.第一版
+    if (a.trim() && a.trim() !== 全.你的.trim()) 史.push(猜({ 字: a })); if (!v.length && b.trim() && b.trim() !== 全.你的.trim()) 史.push(初({ 字: b }))
+    列.push({ 鑰: '稿', 名: '稿子', 處: '稿子', 稿: true, 今: 全.你的, 史: 掛(史, 小結.filter(x => x.格 === undefined)) })
+  }
+  const 封 = 全.封面, 封格 = 封 && (留.find(g => g.封面) ?? 留[0])
+  if (封 && !封格) 列.push({ 鑰: '封面', 名: '封面', 處: '封面', 封, 三: 封, 今: null, 史: [{ ...頭([], false, '還沒選'), 名: '' }] })
+  全.格.你的.forEach(g => {
+    const i = 留.indexOf(g), 版 = 全.版本.格[g.號] ?? { 串: [], 現: false }, 是封 = g === 封格, 名 = i < 0 ? '拿掉的' : 是封 ? '封面' : `第 ${i + 1} 張`
+    const 史 = [{ ...頭(版.串, 版.現, 是封 && 封.結果 || '還沒改過'), 格: g }, ...舊(版.串, 版.現).map(v => ({ ...v, 格: v }))], a = AI.find(x => x.號 === g.號), b = 全.格.第一版.find(x => x.號 === g.號)
+    if (a && !格一樣(a, g)) 史.push(猜({ 格: a, 位: i >= 0 && AI.indexOf(a) !== i ? AI.indexOf(a) + 1 : 0 })); if (!版.串.length && b && !格一樣(b, g)) 史.push(初({ 格: b }))
+    列.push({ 鑰: 'g' + g.號, 號: g.號, 名, 處: i < 0 ? '拿掉的那張' : 名, 今: g, i, 封: 是封 ? 封 : null, 三: i < 0 ? null : 是封 ? 封 : 簡 ? null : 全.三選[g.號] ?? null, 掉: i < 0, 史: 掛(史, 小結.filter(x => x.格 === g.號)) })
+  })
+  for (const a of AI) if (全.格.你的.length && !全.格.你的.some(g => g.號 === a.號)) 列.push({ 鑰: 'a' + a.號, 號: a.號, 名: 'AI 多的', 處: `AI 多的「${a.題 ?? ''}」`.slice(0, 20), 今: a, 多: true, 史: [{ ...頭([], false, 'AI 多放了這一張，你的沒有'), 格: a }] })
+  return 列.sort((a, b) => !!a.掉 - !!b.掉 || !!a.多 - !!b.多)
+}
+
+function 收到(全) {
+  const 換件 = 最新?.名 !== 全.名; 最新 = 全; 哪件 = 全.名; 項 = 成項(全)
+  if (換件) { for (const k in 看法) delete 看法[k]; 點的 = null; 上次稿 = null; 現鑰 = null }
+  if (!項.some(x => x.鑰 === 現鑰)) { 現鑰 = 項[0]?.鑰 ?? null; 點的 = null }
+  if (點的?.段 && !行(全.你的).join('\n\n').includes(點的.段)) 點的 = null // 那段改掉了，就不再指著它
+  畫()
+}
+const 鑰們 = {}
+const 要畫 = (哪, ...料) => { const k = JSON.stringify(料); if (鑰們[哪] === k) return false; 鑰們[哪] = k; return true }
+function 畫() {
+  const x = 現(); if (!x) return
+  畫成品(); 選單(); 輪到(); 畫左(x); 畫頭(x); 畫中(x); 畫點(x); 畫史(x); 畫打(x); 記錄(); 畫庫()
+}
+function 去(鑰) { if (鑰 !== 現鑰) { 現鑰 = 鑰; 點的 = null } 畫() }
+function 換看(x, v, 比) { Object.assign(法(x), { 看: v, 只: undefined }, { 比 }); 點的 = null; see.scrollTop = 0; 畫() }
+function 全換看(x, v) { 都看 = v; 記住('對稿.都看', v); for (const k in 看法) delete 看法[k]; 換看(x, v) }
+
+function 選單() {
+  if (要畫('件', 最新.名, 最新.作品.map(x => x.名))) works.replaceChildren(...最新.作品.map(x => new Option(x.名, x.名, false, x.名 === 最新.名)))
+}
+works.onchange = () => { 哪件 = works.value; history.replaceState(null, '', '?work=' + encodeURIComponent(哪件)); 馬上讀() }
+function 輪到() {
+  const n = 最新.待改.length, 收 = n && (最新.在聽 || 最新.待改.every(x => x.送到)), 封 = 最新.封面 && !最新.封面.選.length, 話 = 收 ? `輪到 ${誰()}：在改你說的 ${n} 件` : n ? '輪到你：回對話說「看對稿的意見」' : `輪到你：${封 ? '選一張封面' : 最新.等你 || '看看哪裡要改'}`
+  turn.className = 收 ? 'ai' : ''; if (turn.textContent !== 話) turn.textContent = 話
+}
+function 畫左(現在) {
+  if (拖?.動) return
+  if (要畫('左', 最新.名, 項.map(x => [x.鑰, x.名, x.今?.圖, x.今?.版, !!x.今?.文字稿, x.稿 ? '' : x.今?.題]))) {
+    const 秒 = 項.filter(x => !x.稿 && !x.掉 && !x.多).reduce((s, x) => s + (+x.今?.秒 || 0), 0)
+    const 鈕 = x => { const b = 按('', () => 去(x.鑰), (x.稿 || !x.今 ? 'txt' : '') + (x.掉 ? ' gone' : ''), x.鑰), g = x.稿 ? null : x.今; if (g) { b.title = g.題 ?? ''; b.append(g.版 ? 一張(g, '') : 元('u', '', g.文字稿 ? '還沒畫' : g.題 || '沒有圖')) } if (x.稿) b.append(畫圖('稿子')); b.append(元('span', '', x.名)); if (能拖(x)) { b.classList.add('can'); b.draggable = false; b.querySelector('img')?.setAttribute('draggable', 'false'); b.title = [g?.題, '按住可以拖'].filter(Boolean).join('，') } return b }
+    const 尾 = 項.findIndex(x => x.掉 || x.多), 前 = 尾 < 0 ? 項 : 項.slice(0, 尾), 後 = 尾 < 0 ? [] : 項.slice(尾)
+    換(rail, ...前.map(鈕), ...(項.some(x => !x.稿) ? [圖按('加', '加一張', () => { 點的 = { 處: '圖文稿', 名: '加一張', 前: '加一張：', 問: '這一張要講什麼？' }; 畫(); t.focus() }, 'add')] : []), ...後.map(鈕), ...(秒 ? [元('p', 'low', `共 ${+秒.toFixed(1)} 秒`)] : []))
+  }
+  for (const b of rail.querySelectorAll('button')) b.dataset.k === 現在.鑰 ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')
+}
+function 畫頭(x) {
+  const v = 看(x), 張 = 項.filter(y => y.今 && !y.稿 && !y.掉 && !y.多), n = 張.indexOf(x), 版 = 哪版(x), 版說 = 版 && (版 === 舊版們(x)[0] && 版.版 ? '跟上一版比' : `跟${版.名}比`)
+  if (!要畫('頭', 最新.名, x.鑰, x.名, x.今?.題, v, 版說, !!AI版(x), !!x.三, n, 張.length)) return
+  const 件 = [元('h2', '', x.名)]; if (!x.稿 && x.今?.題) 件.push(元('span', 'sub', x.今.題)), 件[1].title = x.今.題
+  const 有 = [['現在', '只看現在', !!x.今], ['AI', AI版(x) ? '跟 AI 比' : '這張沒有 AI 版', !!AI版(x)], ['版', 版說 || '還沒有上一版', !!版], ...(x.三 ? [['選', '三選一', true]] : [])] // 沒有的也留著變淡，位置才不會跳
+  { const s = 元('div', 'seg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', '怎麼看'); for (const [k, 字, 能] of 有) { const b = 小按(k, 字, () => k === '選' ? 換看(x, k) : 全換看(x, k), k); b.disabled = !能; b.setAttribute('aria-pressed', v === k); s.append(b) } const 成 = 小按('成品', '看成品', 開成品); 成.classList.add('all'); 件.push(s, 成) }
+  const a = 元('div', 'act'), 動 = (字, 做) => a.append(小按(做, 字, async b => { b.disabled = true; if (await 傳('move', { 號: x.號, 動: 做 })) await 馬上讀(); b.disabled = false }))
+  if (x.掉) 動('放回來', '放回'); else if (n >= 0 && !x.封) { if (n > (張[0].封 ? 1 : 0)) 動('往前移', '往前'); if (n < 張.length - 1) 動('往後移', '往後'); if (張.length > 1) 動('拿掉這張', '拿掉') }
+  件.push(a); 換(document.getElementById('top'), ...件)
+}
+const 用回 = (x, v) => 圖按('放回', '用這一版', async b => { b.disabled = true; if (await 傳('back', { 版: v.版, 格: x.號 })) { 法(x).比 = undefined; await 馬上讀() } b.disabled = false }, 'link')
+function 畫中(x) {
+  const v = 看(x), b = 比誰(x)
+  
+  if (!要畫('中', 最新.名, x.鑰, v, x.史[0].字 ?? x.史[0].格, x.史[0].版, b && [b.鑰, b.版, b.位, b.字 ?? b.格], v === '選' && x.三, 只看異(x), 點的?.段)) return
+  if (畫中.哪 !== x.鑰) { see.scrollTop = 0; 畫中.哪 = x.鑰 }
+  if (v === '選') return 畫選(x); if (x.稿) return 畫稿(x, b)
+  const 圖 = (格, 名, 我, 對, 鈕) => {
+    const f = 元('figure'), c = 元('figcaption', 我 ? 'now' : '', 名), w = 元('div', 'words'); const 一起 = b ? [[x.今, '現在'], [b.格, b.名]] : [[x.今, x.名]]; if (鈕) c.append(鈕); if (格.版) c.append(小按('放大', '放大看', () => 放大(一起), '大' + 名))
+    f.append(c, !格.版 ? 元('div', 'nopic', !格.文字稿 ? '還沒有圖' : 簡 ? '還沒畫：' + 格.文字稿 : '還沒畫，先看下面這段字') : 圖面(x, 格, 名, 我 ? 現版(x) : b.版 ?? 0, 我 && !x.多 && !x.掉))
+    const 字 = (欄, 類) => { if (!格[欄]) return; const p = 對 ? 段(格[欄], 比(切(我 ? 格[欄] : 對[欄] ?? ''), 切(我 ? 對[欄] ?? '' : 格[欄]))[我 ? 'A' : 'B'], 類) : 元('p', 類, 格[欄]); w.append(p) }
+    if (對 && (格.題 ?? '') !== (對.題 ?? '')) 字('題', 't'); 字('字', '')
+    if (格.秒) { const 前 = 我 ? 項.filter(y => y.今 && !y.稿 && !y.掉 && !y.多).slice(0, x.i ?? 0).reduce((s, y) => s + (+y.今.秒 || 0), 0) : null; w.append(元('p', 'low', 前 === null || x.掉 || x.多 ? `${格.秒} 秒` : `${+前.toFixed(1)} 到 ${+(前 + +格.秒).toFixed(1)} 秒，共 ${格.秒} 秒`)) }
+    f.append(w); return f
+  }
+  const g = 元('div', 'pics'), 列 = [圖(x.今, ['現在', x.史[0].名].filter(Boolean).join('，'), true, b?.格), ...(b ? [圖(b.格, b.名 + (b.位 ? `，放在第 ${b.位} 張` : ''), false, x.今, b.版 ? 用回(x, b) : null)] : [])]
+  g.style.setProperty('--n', 列.length); g.append(...列); 換(see, g)
+}
+// 圖上的點。你還沒送出的一個，加上送過的；編號照你點的順序，同一版圖從 1 開始
+const 點們 = (號, 版) => 最新.點們.filter(p => p.格 === 號 && p.版 === 版).map((p, i) => ({ ...p, 編: i + 1 }))
+const 現版 = x => 最新.版本.格[x.號]?.串.length || 1
+const 格原本 = x => JSON.stringify({ 號: x.號, 題: x.今.題, 圖: x.今.圖 })
+function 圖面(x, 格, 名, 版, 能點) { // 外框跟圖一樣大，點的位置才會準
+  const d = 元('div', 'face' + (能點 ? ' can' : '')), m = 一張(格, 名), 層 = 元('div', 'pins'); 層.dataset.v = 版; if (能點) 層.dataset.now = 1
+  m.onload = () => d.style.setProperty('--r', m.naturalWidth / m.naturalHeight); m.draggable = false; d.append(m, 層)
+  if (能點) d.onclick = e => {
+    const q = m.getBoundingClientRect(), 位 = [(e.clientX - q.left) / q.width * 100, (e.clientY - q.top) / q.height * 100].map(v => +Math.max(0, Math.min(100, v)).toFixed(1)), n = 點們(x.號, 現版(x)).length + 1
+    點的 = { 處: `${x.處}，點 ${n}`, 名: `${x.名}，點 ${n}`, 原本: 格原本(x), 格: x.號, 點: 位, 問: '這裡怎麼了？說「怪怪的」也可以' }; 畫(); t.focus()
+  }
+  return d
+}
+const 可去 = i => { i.onclick = e => { e.stopPropagation(); 不點() }; return i } // 還沒送出的點，按它就去掉
+function 不點() { 點的 = null; 畫(); t.focus() }
+function 畫點(x) {
+  const 新的 = 點的?.點 && 點的.格 === x.號 ? 點的.點 : null
+  for (const 層 of see.querySelectorAll('.pins')) {
+    const 今 = !!層.dataset.now, 列 = 點們(x.號, +層.dataset.v).filter(p => !今 || !p.回覆), 鑰 = JSON.stringify([列, 今 && 新的]); if (層.dataset.k === 鑰) continue
+    層.dataset.k = 鑰; const 放 = (p, 類, 字, 說) => { const i = 元('i', 類, 字); i.style.left = p[0] + '%'; i.style.top = p[1] + '%'; if (說) i.title = 說; return i }
+    層.replaceChildren(...列.map(p => 放(p.點, 今 ? '' : 'was', String(p.編), `你說「${p.話}」`)), ...(今 && 新的 ? [可去(放(新的, 'now', String(點們(x.號, +層.dataset.v).length + 1), '再按一下就去掉這個點'))] : []))
+  }
+}
+function 放大(一起) { big.replaceChildren(...一起.filter(([y]) => y?.版).map(([y, 誰]) => { const f = 元('figure'); f.append(一張(y, 誰), 元('figcaption', '', 誰)); return f })); big.showModal() }
+function 圖鈕(格, 名, 一起) {
+  if (!格.版) return 元('div', 'nopic', '還沒有圖')
+  const z = 按('', () => 放大(一起), 'z', '圖' + 名); z.setAttribute('aria-label', '放大看' + 名); z.append(一張(格, 名)); return z
+}
+// 看成品：整篇從頭看一遍，只有最新的圖和稿子，舊版、AI 版、打字的地方都不放。最新的不等於定案
+const 成張 = () => 項.filter(x => x.今 && !x.稿 && !x.掉 && !x.多), 後面 = [document.getElementById('bar'), document.getElementById('main')]
+function 開成品() { done.hidden = false; for (const e of 後面) e.inert = true; 鑰們.成 = ''; 畫成品(); done.scrollTop = 0; done.querySelector('button').focus() }
+function 關成品(鑰) { if (big.open) big.close(); done.hidden = true; for (const e of 後面) e.inert = false; if (鑰) 去(鑰); document.querySelector(鑰 ? '#rail [aria-current]' : '#top .all')?.focus() }
+function 畫成品() {
+  if (done.hidden) return
+  const 張 = 成張(), 稿 = 項.find(x => x.稿), n = 最新.待改.length; if (!要畫('成', 最新.名, 張.map(x => [x.鑰, x.名, x.今]), 稿?.今, n)) return
+  const 頭 = 元('header'); 頭.append(元('h2', '', '看成品'), 元('span', 'low', n ? `你說的 ${n} 件還沒改好，這裡是改之前的` : '都是最新的'), 小按('關', '回去改', () => 關成品()))
+  const 左 = 元('div', 'shots' + (張.length < 7 ? ' stay' : '')), 兩 = 元('div', 'two' + (稿 && 張.length ? '' : ' one'))
+  張.forEach(x => {
+    const f = 元('figure'), c = 元('figcaption'); if (x.今.版) { const z = 按('', () => 翻(x.鑰), 'z', '成' + x.鑰); z.setAttribute('aria-label', '放大看' + x.名); z.append(一張(x.今, x.名)); f.append(z) } else f.append(元('div', 'nopic', '還沒畫' + (x.今.文字稿 ? '\n\n' + x.今.文字稿 : '')))
+    c.append(元('b', '', x.名), 按('改這張', () => 關成品(x.鑰), 'link', '改' + x.鑰)); f.append(c); if (x.今.字) f.append(元('p', '', x.今.字)); if (x.今.秒) f.append(元('span', 'low', `${x.今.秒} 秒`)); 左.append(f)
+  })
+  if (張.length) 兩.append(左)
+  if (稿) { const d = 元('div'), h = 元('div', 'head'); h.append(元('b', '', `稿子，${稿.今.trim().length} 字`), 按('改稿子', () => 關成品(稿.鑰), 'link', '改稿子')); d.append(h, 元('div', 'read sheet', 稿.今.trim())); 兩.append(d) }
+  換(done, 頭, 兩)
+}
+let 翻到 = null // 放大之後左右翻，像在手機上滑輪播
+function 翻(鑰) { const 張 = 成張().filter(x => x.今.版); 翻頁(張, Math.max(0, 張.findIndex(x => x.鑰 === 鑰))) }
+function 翻頁(張, i) {
+  if (!張[i]) return; 翻到 = { 張, i }; const x = 張[i], f = 元('figure'), c = 元('figcaption', '', `${x.名}，${i + 1} / ${張.length}`)
+  const 鈕 = (圖, 字, 到) => { const b = 按('', () => 翻頁(張, 到), 'turn', 字); b.setAttribute('aria-label', 字); b.append(畫圖(圖)); b.disabled = !張[到]; return b }
+  c.append(按('改這張', () => 關成品(x.鑰), 'link redo')); f.append(一張(x.今, x.名), c); 換(big, 鈕('左', '上一張', i - 1), f, 鈕('右', '下一張', i + 1)); if (!big.open) big.showModal()
+}
+const 第幾 = (n, 量 = '張') => /^\d+$/.test(n) ? `第 ${n} ${量}` : `${n}那張`
+function 畫選(x) { // 三選一，封面和重來的內頁都用這個。你選之前，AI 猜的不會送到畫面
+  const 封 = x.三, 是封 = !!x.封, g = 元('div', 'pics' + (封.圖.length > 3 ? ' many' : '')); g.style.setProperty('--n', 封.圖.length)
+  for (const y of 封.圖) {
+    const 中 = 封.選.includes(y.名), 名 = 是封 ? '封面' + 第幾(y.名) : `${x.名}，${第幾(y.名, '種')}`, f = 元('figure', 中 ? 'y' : ''), c = 元('figcaption', 中 ? 'now' : '', `${y.名}：${y.說 ?? ''}`), w = 元('div', 'cut low')
+    const 選 = 圖按('勾', 中 ? '選了這張' : '選這張', async b => { b.disabled = true; if (await 傳('cover', { 名: y.名, 格: 是封 ? undefined : x.號 })) { await 馬上讀(); const 封項 = 項.find(z => 是封 ? z.封 : z.號 === x.號); 現鑰 = 封項.鑰; 法(封項).看 = '選'; 點的 = { 處: 封項.處, 名: 封項.名, 格: 是封 ? undefined : x.號, 原本: y.圖, 問: '為什麼選這張？一句話就好，不說也可以' }; 畫(); t.focus() } else b.disabled = false }, 'link', '選' + y.名); 選.disabled = 中 || !y.版
+    const 鈕們 = 元('span'); c.append(鈕們); 鈕們.append(選, 圖按('說', '說這張', () => { 點的 = { 處: 名, 名, 原本: JSON.stringify({ 圖: y.圖, 說: y.說 }), 格: 是封 ? undefined : x.號 }; 畫(); t.focus() }, 'link', '說' + y.名))
+    if (y.版 && 是封) w.append(一張(y, 名 + '裁成正方形'), '裁成正方形大概這樣'); f.append(c, 圖鈕(y, 名, [[y, 名]]), w); g.append(f)
+  }
+  const 猜 = !封.選.length ? 封.有猜 ? 'AI 也猜好了，你選完才會打開。' : '' : 封.猜.length ? 'AI 選之前猜的：' + 封.猜.map(y => `${第幾(y.名, 是封 ? '張' : '種')} ${y.把握}%，${y.為什麼}`).join('；') + '。' : ''
+  換(see, g, ...(猜 ? [元('p', 'low guess', 猜)] : []))
+}
+function 畫稿(x, 舊) { // 一段一格，左邊你的、右邊比的，不一樣的有編號、畫線
+  const 今 = 行(x.今), 新 = 上次稿 && 上次稿.字 !== x.今 ? new Set(今.filter(s => !上次稿.段.has(s))) : 上次稿?.新 ?? new Set(), 只 = 只看異(x), 頁 = []; 上次稿 = { 字: x.今, 段: new Set(今), 新 }
+  const 指 = (字, 處) => { 點的 = 點的?.段 === 字 ? null : { 處: `稿子，${處}`, 名: `稿子，${處}`, 段: 字, 原本: 字, 問: '這裡要怎麼改？' }; 畫(); if (點的) t.focus() }
+  const 點 = (字, 內, 處, 類 = '') => { const b = 按('', () => 指(字, 處), 'para' + 類 + (行(字).some(s => 新.has(s)) ? ' new' : '') + (點的?.段 === 字 ? ' pick' : ''), 處 + 字.slice(0, 20)); b.title = '點這段，在下面說哪裡要改'; const p = 元('span'); p.append(...內); b.append(p); return b }
+  if (!舊) { const d = 元('div', 'sheet'); 今.forEach((s, i) => d.append(點(s, [s], `第 ${i + 1} 段`))); return 換(see, d) }
+  let k = 0, 段號 = 0; const 句 = []
+  for (const [a, b] of 對齊(今, 行(舊.字))) {
+    const 起 = 段號 + 1; if (a !== null) 段號 += 行(a).length
+    if (a === b) { if (!只) { const w = 元('div', 'pair same'); w.append(元('i'), 點(a, [a], `第 ${起} 段`), 元('div', 'para old', b)); 頁.push(w) } continue }
+    k++; const w = 元('div', 'pair'), 差 = a !== null && b !== null ? 比(切(a), 切(b)) : null, 內 = (s, 標) => [...段(s, 標, '').childNodes], 處 = `第 ${k} 處`
+    const 左 = a === null ? 元('div', 'para none', '你的沒有這一段') : 點(a, 內(a, 差?.A), 處), 右 = 元('div', 'para old' + (b === null ? ' none' : '')); 右.append(...(b === null ? [`${舊.鑰 === 'AI' ? 'AI ' : '以前'}沒有這一段`] : 內(b, 差?.B)))
+    const n = 按(String(k), () => a === null ? (點的 = { 處: `稿子，${處}`, 名: `稿子，${處}`, 原本: b, 問: '這一段要怎麼處理？' }, 畫(), t.focus()) : 指(a, 處), 'no', '號' + k); n.title = '改' + 處; w.append(n, 左, 右); 頁.push(w)
+    const 字們 = (邊, 整) => 整 !== null && !差 ? [整] : [...邊.querySelectorAll('mark')].map(m => m.textContent); if (b !== null) 句.push(...字們(右, a === null ? b : null).map(s => `拿掉「${s}」`)); if (a !== null) 句.push(...字們(左, b === null ? a : null).map(s => `加上「${s}」`))
+  }
+  // 改得少就直接用一句話講出來，不用自己找
+  const 說 = !k ? '兩邊一樣' : 舊.鑰 !== 'AI' && 句.length <= 3 && 句.every(s => s.length < 34) ? `改了 ${k} 處：${句.join('，')}` : `${k} 處不一樣，畫線的就是不一樣的字`
+  const h = 元('div', 'names'), 說列 = 元('p', 'low', 說), 列 = 元('div', 'pair'), l = 元('b', '', `你的，${[x.史[0].名, `${x.今.trim().length} 字`].filter(Boolean).join('，')}`), r = 元('b', '', `${舊.鑰 === 'AI' ? 'AI 改的' : 舊.鑰 === x.史[1].鑰 && 舊.版 ? '上一版' : 舊.名}，${舊.字.trim().length} 字`)
+  if (舊.版) r.append(用回(x, 舊)); if (k) 說列.append(按(只 ? '一樣的也打開' : '只看不一樣的', () => { 法(x).只 = !只; 畫() }, 'link', '只')); 列.append(元('i'), l, r); h.append(說列, 列); 換(see, h, ...頁)
+}
+function 看處(x, 在) { // 跳到小結說的那一段，收起來的就打開
+  if (!行(x.今).some(p => p.includes(在))) return 提('找不到這一處，稿子可能改過了。')
+  const 找 = () => [...see.querySelectorAll('button.para')].find(p => p.textContent.includes(在)); if (!找()) { 法(x).只 = false; 畫() }
+  const p = 找(); if (!p) return; p.scrollIntoView({ block: 'center' }); p.classList.add('look'); setTimeout(() => p.classList.remove('look'), 2500)
+}
+function 畫史(x) {
+  const b = 比誰(x)?.鑰 ?? '', 待 = 最新.待改.filter(y => y.格 !== undefined ? y.格 === x.號 : x.稿 ? !y.處.startsWith('封面') : x.封 && y.處.startsWith('封面')), 句 = 最新.作品.find(y => y.名 === 最新.名)?.句 ?? 0
+  if (!要畫('史', 最新.名, x.鑰, b, x.史.map(h => [h.鑰, h.版, h.名, h.說, h.小]), 最新.點們.filter(p => p.格 === x.號), 待, 最新.在聽, 句)) return
+  const 開著 = new Set([...his.querySelectorAll('details[open]')].map(d => d.dataset.f)), 頁 = [元('h2', '', '怎麼改到這樣的')]
+  for (const y of 待.toReversed()) { const d = 元('div', 'v wait'); d.append(元('p', 't', y.送到 ? `${誰()} 正在改` : `存好了，等 ${誰()} 來拿`), 話行(y.話, 點們(x.號, 現版(x)).find(p => p.號 === y.號))); 頁.push(d) }
+  x.史.forEach((h, i) => {
+    const d = 元('div', 'v' + (i ? h.鑰 === b ? ' cmp' : '' : ' cur'))
+    if (i) { const k = 按(h.名 + (h.鑰 === b ? '，正在比' : ''), () => h.鑰 === 'AI' ? 換看(x, 'AI') : 換看(x, '版', h.鑰), 't', h.鑰); k.title = '跟這一版比'; d.append(k) } else d.append(元('p', 't', [h.名, '現在'].filter(Boolean).join('，')))
+    const 舊點 = x.號 === undefined || !h.版 ? [] : 點們(x.號, h.版 - 1); if (舊點.some(p => h.話.includes(p.話))) d.append(...h.話.map(話 => 話行(話, 舊點.find(p => p.話 === 話)))); else d.append(元('p', 'q', h.說)); for (const s of h.小) d.append(...小結塊(x, s, 開著)); 頁.push(d)
+  })
+  if (x.史.length === 1 && !待.length && x.今) 頁.push(元('p', 'low', '你說一句，改好就會多一版。'))
+  換(his, ...頁)
+}
+const 話行 = (話, 點) => { const p = 元('p', 'q'); if (點) p.append(元('i', 'pin', String(點.編))); p.append(引(話)); return p }
+function 小結塊(x, s, 開著) {
+  const g = 元('p', 'low g'), b = 元('div', 'b'), d = 元('details', 'low'), 名 = `小結 ${s.編}`, 原本 = s.題 + ' ' + s.原因, 收了 = [s.收 ?? []].flat()
+  const 快 = 字 => 圖按(字 === '對' ? '勾' : '收', 字, async k => { k.disabled = true; if (await 送出(名, 原本, 字)) await 馬上讀(); else k.disabled = false }, '', 字 + s.編)
+  g.append(元('b', s.確認 ? '' : 'ask', s.確認 ? '為什麼：' : 'AI 猜的，對嗎？'), s.原因, 收了.length ? '（已收進訓練庫）' : ''); if (收了.length) g.title = 收了.map(f => f.replace(/\.md$/, '')).join('、')
+  if (!收了.length) b.append(快(s.確認 ? '收進訓練庫' : '對'))
+  b.append((s.確認 ? 小按 : 圖按)(s.確認 ? '說' : '關', s.確認 ? '回這句' : '不對', () => { 點的 = { 處: 名, 名, 原本, 問: s.確認 ? '還想說什麼？' : '哪裡不對？' }; 畫(); t.focus() }, ...(s.確認 ? [] : ['']), '回' + s.編))
+  if (x.稿 && s.在) b.append(小按('找', '看這一處', () => 看處(x, s.在), '看' + s.編))
+  d.dataset.f = 名; d.open = 開著.has(名); d.append(元('summary', '', 'AI 當時怎麼猜'), 元('p', '', s.題), ...s.列.filter(r => r[0] !== '你').map(r => 元('p', '', `${r[0]}：${r[1]}，${r[2]}`)))
+  if (收了.length) d.append(b)
+  return 收了.length ? [g, d] : [g, b, d] // 收好的就不用再按，按鈕收起來
+}
+function 畫打(x) {
+  const 名 = 點的?.名 ?? x.名, 問 = 點的?.問 ?? (x.稿 ? '整篇要怎麼改？也可以先點一段' : x.三 && !x.三.選.length ? '選一張，或打字說「1 的圖加 2 的字」' : x.今?.版 && !x.掉 && !x.多 && 看(x) !== '選' ? '這張哪裡要改？也可以直接點圖' : '這張哪裡要改？')
+  off.hidden = !點的; if (who.textContent !== 名) who.textContent = 名; if (t.placeholder !== 問) t.placeholder = 問
+}
+let 提到 = 0 // 沒送出去這種話要停久一點，不要一秒就被蓋掉
+function 提(話) { 提到 = Date.now() + 8000; 鑰們.記 = ''; log.className = 'bad'; log.textContent = 話 }
+function 記錄() {
+  if (Date.now() < 提到) return
+  const y = 最新.意見.at(-1), 頭次 = 鑰們.記 === undefined; if (!要畫('記', 最新.名, y, 最新.在聽)) return
+  if (!頭次 && !lib.hidden) 讀庫() // AI 回了，卡片可能改過
+  const 聽 = 最新.在聽 ? `${誰()} 在聽，送出就會收到。` : `${誰()} 沒在聽，送出會先存著。回對話說「看對稿的意見」就好。`
+  log.className = ''; log.textContent = !y ? 聽 : `${y.處}「${y.話}」${y.回覆 ? '，' + y.回覆 : y.送到 ? `，${誰()} 收到了，正在改` : '，存好了。' + 聽}`; log.title = log.textContent
+}
+
+async function 傳(路, d) {
+  try {
+    const r = await fetch(`/api/${路}?work=` + encodeURIComponent(最新.名), { method: 'POST', body: JSON.stringify(d) }); if (!r.ok) throw new Error(await r.text())
+    return true
+  } catch (err) { 提('沒送出去，字還在。' + err.message); return false }
+}
+const 送出 = (處, 原本, 話, 格, 點) => { const x = 現(); return 傳('say', { 處, 跟誰比: 比誰(x)?.名 ?? '', 原本, 話, 格, 點 }) }
+let 送中 = false
+say.onsubmit = async e => {
+  e.preventDefault(); const 話 = t.value.trim(), x = 現(); if (!話 || !x || 送中) return t.focus(); 送中 = true
+  const 好 = 點的 ? await 送出(點的.處, 點的.原本 ?? '', (點的.前 ?? '') + 話, 點的.格, 點的.點) : await 送出(x.處, x.稿 || !x.今 ? '' : 格原本(x), 話, x.稿 ? undefined : x.號)
+  送中 = false; if (好) { 提到 = 0; t.value = ''; 點的 = null; await 馬上讀() }
+}
+off.onclick = 不點
+t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); say.requestSubmit() } if (e.key === 'Escape' && !e.isComposing) { 點的 = null; 畫(); t.blur() } }
+// 左邊直接抓著圖拖，換順序。封面固定在最前面，稿子不動。手機上用箭頭，不然會跟滑動打架
+let 拖 = null
+rail.addEventListener('pointerdown', e => {
+  const b = e.target.closest('button'), x = 項.find(y => y.鑰 === b?.dataset.k); if (!x || !能拖(x) || e.button || e.pointerType === 'touch') return
+  拖 = { b, x, y0: e.clientY, x0: e.clientX, 動: false }
+})
+addEventListener('pointermove', e => {
+  if (!拖) return
+  if (!拖.動) {
+    if (Math.hypot(e.clientX - 拖.x0, e.clientY - 拖.y0) < 6) return
+    const r = 拖.b.getBoundingClientRect(); 拖.動 = true; 拖.dx = 拖.x0 - r.left; 拖.dy = 拖.y0 - r.top
+    拖.影 = 拖.b.cloneNode(true); 拖.影.className = 'ghost'; 拖.影.removeAttribute('data-k'); 拖.影.style.width = r.width + 'px'; document.body.append(拖.影); 拖.b.classList.add('drag'); document.body.classList.add('dragging')
+  }
+  拖.影.style.transform = `translate(${e.clientX - 拖.dx}px,${e.clientY - 拖.dy}px)`
+  const 框 = rail.getBoundingClientRect(), 橫 = getComputedStyle(rail).flexDirection === 'row', 位 = 橫 ? e.clientX : e.clientY
+  if (橫) rail.scrollLeft += 位 < 框.left + 30 ? -8 : 位 > 框.right - 30 ? 8 : 0; else rail.scrollTop += 位 < 框.top + 30 ? -8 : 位 > 框.bottom - 30 ? 8 : 0
+  const 別 = 可拖鈕().filter(b => b !== 拖.b), 後 = 別.find(b => { const q = b.getBoundingClientRect(); return 位 < (橫 ? q.left + q.width / 2 : q.top + q.height / 2) })
+  if (後) { if (後.previousElementSibling !== 拖.b) 後.before(拖.b) } else if (別.length && 別.at(-1).nextElementSibling !== 拖.b) 別.at(-1).after(拖.b)
+  const 封 = 項.some(x => x.封 && x.今) ? 2 : 1; 可拖鈕().forEach((b, i) => { b.querySelector('span').textContent = `第 ${i + 封} 張` }) // 拖的時候數字跟著變
+})
+const 能拖 = x => !!x.今 && !x.稿 && !x.掉 && !x.多 && !x.封, 可拖鈕 = () => [...rail.querySelectorAll('button')].filter(b => 項.some(x => x.鑰 === b.dataset.k && 能拖(x)))
+async function 放手(要) {
+  const d = 拖; 拖 = null; if (!d?.動) return
+  d.影.remove(); d.b.classList.remove('drag'); document.body.classList.remove('dragging')
+  addEventListener('click', 擋, true); setTimeout(() => removeEventListener('click', 擋, true)) // 放手那一下不算按
+  const 到 = 可拖鈕().indexOf(d.b), 原 = 項.filter(能拖).indexOf(d.x)
+  if (要 && 到 !== 原) { 現鑰 = d.x.鑰; 點的 = null; if (await 傳('move', { 號: d.x.號, 動: '到', 到: 到 + (項.some(x => x.封 && x.今) ? 1 : 0) })) return 鑰們.左 = '', 馬上讀() }
+  鑰們.左 = ''; 畫()
+}
+const 擋 = e => { e.stopPropagation(); e.preventDefault() }
+addEventListener('pointerup', () => 放手(true)); addEventListener('pointercancel', () => 放手(false)); addEventListener('blur', () => 放手(false))
+addEventListener('keydown', e => { if (e.key === 'Escape' && 拖?.動) { e.stopImmediatePropagation(); 放手(false) } }, true)
+
+addEventListener('keydown', e => { // 上下鍵換張
+  if (e.key === 'Escape' && !lib.hidden && !big.open) return 關庫()
+  const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d || e.altKey || e.ctrlKey || e.metaKey || big.open || !lib.hidden || !done.hidden || e.target !== document.body && !rail.contains(e.target)) return
+  const y = 項[項.indexOf(現()) + d]; if (y) { e.preventDefault(); 去(y.鑰); const b = rail.querySelector('[aria-current]'); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (rail.contains(e.target)) b.focus() }
+})
+big.onclick = e => { if (!e.target.closest('button')) big.close() }
+big.onclose = () => { 翻到 = null }
+addEventListener('keydown', e => { // 成品：左右翻，Esc 關掉
+  if (翻到 && big.open) { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); 翻頁(翻到.張, 翻到.i + d) } return }
+  if (e.key === 'Escape' && !done.hidden && !big.open) { e.preventDefault(); 關成品() }
+})
+let 滑 = null; big.addEventListener('touchstart', e => { 滑 = e.touches[0].clientX }, { passive: true })
+big.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - (滑 ?? 0); if (翻到 && 滑 !== null && Math.abs(d) > 45) { e.preventDefault(); 翻頁(翻到.張, 翻到.i + (d < 0 ? 1 : -1)) } 滑 = null })
+
+// 右上角打開的那一頁：這篇用哪個品牌、哪種風格、照了哪些訓練卡
+let 庫卡 = [], 牌卡 = [], 格卡 = [], 我卡 = null, 練種 = ''
+const 新牌 = { 開: false, 路: '', 名: '', 風格: '', 料: '', 送了: '' } // 做新品牌填到一半的
+libb.prepend(畫圖('書')); libb.className = 'ic'
+libb.onclick = async () => { await 讀庫(); lib.hidden = false; 畫庫(); lib.querySelector('button').focus() }
+function 關庫() { lib.hidden = true; libb.focus() }
+async function 讀庫() { try { const d = await (await fetch('/api/cards')).json(); 庫卡 = d.卡; 牌卡 = d.品牌; 格卡 = d.風格 ?? []; 畫庫() } catch { /* 下一次再讀 */ } }
+
+const 選格 = (現在, 做, 前) => { // 一排樣張
+  const g = 元('div', 'styles')
+  for (const x of 格卡) { const b = 按('', () => 做(x.名), '', 前 + x.名); if (x.圖) { const m = new Image(); m.src = '/api/style-img?name=' + encodeURIComponent(x.名); m.alt = ''; b.append(m) } else b.append(元('u', '', '沒有樣張')); b.append(x.名); b.title = x.一句話; b.setAttribute('aria-pressed', x.名 === 現在); g.append(b) }
+  return g
+}
+const 色塊 = 色 => { const g = 元('div', 'sw'); for (const c of 色) { const d = 元('div'), i = 元('i'); i.style.background = c.碼; d.append(i, 元('b', '', `${c.叫} ${c.碼}`), 元('span', 'low', c.用)); g.append(d) } return g }
+const 路們 = [['挑', '挑一種風格開始', '從現成的風格選一種，其他的 AI 幫你補'], ['讀', '讀我自己的資料', '給網址、logo 或以前的作品，AI 整理成你的品牌規則'], ['做', '從頭做一個', 'AI 問你幾個問題，出三張樣張給你選']]
+function 做新牌() { // 只負責把你要的送給 AI，品牌規則是 AI 寫、你看過才算
+  const w = 元('div', 'new'), 列 = 元('div', 'ways'), 欄 = (字, 件, k, 說) => { const l = 元('label', '', 字), f = 元(件); f.id = 'new-' + k; l.htmlFor = f.id; f.dataset.k = '新牌' + k; f.value = 新牌[k]; if (件 === 'textarea') f.rows = 4; f.maxLength = k === '名' ? 30 : 2000; if (說) f.placeholder = 說; f.oninput = () => { 新牌[k] = f.value; 算() }; return [l, f] }
+  for (const [k, 字, 說] of 路們) { const b = 按('', () => { 新牌.路 = k; 畫庫() }, '', '路' + k); b.append(元('b', '', 字), 元('span', 'low', 說)); b.setAttribute('aria-pressed', 新牌.路 === k); 列.append(b) }
+  w.append(列); if (!新牌.路) return w
+  const 送 = 按('送給 ' + 誰(), async () => {
+    const 名 = 新牌.名.trim(), 料 = 新牌.料.trim(), 話 = { 挑: `做一個新的品牌「${名}」，用「${新牌.風格}」這種風格開始`, 讀: `做一個新的品牌「${名}」，讀我給的資料：\n${料}`, 做: `做一個新的品牌「${名}」，從頭做${料 ? '。我的想法：\n' + 料 : ''}` }[新牌.路]
+    送.disabled = true; if (await 傳('say', { 處: '新品牌', 話 })) { Object.assign(新牌, { 開: false, 路: '', 名: '', 風格: '', 料: '', 送了: 名 }); await 馬上讀(); 畫庫() } else { 送.disabled = false; 錯.textContent = '沒送出去，你填的還在，再按一次。' }
+  }, 'go', '送新牌'), 錯 = 元('p', 'low'), 算 = () => { const 有 = 牌卡.some(b => b.名 === 新牌.名.trim()); 送.disabled = !新牌.名.trim() || 有 || 新牌.路 === '挑' && !新牌.風格 || 新牌.路 === '讀' && !新牌.料.trim(); 錯.textContent = 有 ? '已經有同名的品牌了，換一個名字。' : '' }
+  w.append(...欄('品牌叫什麼', 'input', '名'))
+  if (新牌.路 === '挑') w.append(元('label', '', '挑一種'), 選格(新牌.風格, n => { 新牌.風格 = n; 畫庫() }, '新格'))
+  if (新牌.路 === '讀') w.append(...欄('資料在哪', 'textarea', '料', '一行一個。官網、粉專的網址，或電腦裡 logo、舊作品的位置'), 元('p', 'low', '給公開的網址，或這台電腦裡的檔案就好。不要給帳號密碼。'))
+  if (新牌.路 === '做') w.append(...欄('你是誰，想給人什麼感覺', 'textarea', '料', '說不出來就空著，AI 會問你'))
+  算(); w.append(送, 錯); return w
+}
+function 畫庫() {
+  if (lib.hidden || !最新 || !要畫('庫', 最新.名, 最新.照了, 最新.小結, 最新.品牌, 最新.品牌們, 最新.風格, 庫卡, 牌卡, 格卡, 我卡, [新牌.開, 新牌.路, 新牌.風格, 新牌.送了])) return
+  const 開著 = new Set([...lib.querySelectorAll('details[open]')].map(d => d.dataset.f)), 摺 = (f, 字, ...內) => { const d = 元('details', 'low'); d.dataset.f = f; d.open = 開著.has(f); d.append(元('summary', '', 字), ...內); return d }
+  const 頭 = 元('header'); 頭.append(元('h2', '', 我卡 ? '我怎麼說話' : '這篇用哪個品牌'), 小按('關', '關掉', 關庫))
+  let 我 = []
+
+  const s = 元('div', 'seg'), 用 = 牌卡.find(b => b.名 === 最新.品牌)
+  for (const n of 最新.品牌們) { const k = 按(n, async () => { if (n !== 最新.品牌 && await 傳('brand', { 名: n })) 馬上讀() }, '', '牌' + n); k.setAttribute('aria-pressed', n === 最新.品牌); s.append(k) }
+  const 新 = 圖按(新牌.開 ? '收起' : '加', 新牌.開 ? '先不做' : '做一個新的品牌', () => { 新牌.開 = !新牌.開; 新牌.送了 = ''; 畫庫() }, 'link', '新牌')
+  const 條們 = b => ['說什麼', '字', '說話', '不要'].filter(n => b[n].length).flatMap(n => { const u = 元('ul'); u.append(...b[n].map(x => 元('li', '', x))); return [元('h3', '', n), u] })
+  const 牌 = b => [元('p', 'low', b.狀態), 色塊(b.色), ...(簡 && b === 用 ? [摺('規' + b.名, '看怎麼說話、不能做什麼', ...條們(b))] : 條們(b))]
+  const 卡 = (c, 照) => {
+    const d = 元('div', 'card'); d.append(元('b', '', c.題)); if (照) d.append(元('p', 'do', `${照.步}：${照.照}`)); d.append(元('p', '', c.一句話), 元('p', 'low', `用在：${c.何時}，${c.狀態}，品牌：${c.品牌}`))
+    d.append(摺(c.檔 + !!照, `你說過的 ${c.原話.length} 句`, ...c.原話.map(q => 元('blockquote', '', q)))); return d
+  }
+  // 風格：這篇自己選的優先，沒選就照品牌平常用的
+  const 牌格 = 用?.風格 ?? '', 今格 = 最新.風格 || 牌格, 這格 = 格卡.find(x => x.名 === 今格), 換格 = async n => { if (n !== 最新.風格 && await 傳('style', { 名: n })) 馬上讀() }, 列 = (題, 條) => { const u = 元('ul'); u.append(...條.map(x => 元('li', '', x))); return 條.length ? [元('h3', '', 題), u] : [] }
+  const 格區 = !格卡.length ? [] : [元('h2', 'next', '這篇用哪種風格'), 元('p', 'low', !今格 ? '還沒選。風格是圖長怎樣，品牌是你是誰，可以分開換。' : 最新.風格 && 最新.風格 !== 牌格 ? `這篇用「${今格}」${牌格 ? `，${用.名}平常用「${牌格}」` : ''}。` : `照${用.名}平常用的「${今格}」。`), 選格(今格, 換格, '格'),
+    ...(最新.風格 && 牌格 && 最新.風格 !== 牌格 ? [圖按('放回', `照${用.名}平常用的`, () => 換格(''), 'link', '照牌格')] : []), ...(這格 ? [元('p', '', 這格.一句話), 摺('格' + 這格.名, `看「${這格.名}」怎麼畫`, 元('p', 'low', [這格.適合 && `適合：${這格.適合}`, 這格.狀態].filter(Boolean).join('。')), 色塊(這格.色), ...列('怎麼畫', 這格.怎麼畫), ...列('不要', 這格.不要))] : [])]
+  const 照 = 最新.照了.map(z => [庫卡.find(c => c.檔 === z.卡), z]).filter(([c]) => c), 別牌 = 牌卡.filter(b => b !== 用)
+  const 收 = 最新.小結.filter(x => x.收).length, 可 = 最新.小結.filter(x => x.確認 && !x.收).length
+  let 尾 = 庫卡.length ? [元('h3', '', '全部的訓練卡'), 摺('全卡', `${庫卡.length} 張，打開來看`, ...庫卡.map(c => 卡(c)))] : []
+
+  換(lib, 頭, ...我, s, ...(格卡.length ? [新] : []), ...(新牌.開 ? [做新牌()] : 新牌.送了 ? [元('p', 'do', `「${新牌.送了}」送出了。${誰()} 做好會先給你看，你說可以才算。`)] : []), ...(用 ? 牌(用) : [元('p', 'low', 最新.品牌 ? `找不到「${最新.品牌}」的規則` : '還沒選，按一個。')]), ...(別牌.length ? [元('h3', '', '別的品牌'), ...別牌.map(b => 摺('牌' + b.名, `看${b.名}的${/^草稿/.test(b.狀態 ?? '') ? `（${b.狀態}）` : ''}`, ...牌(b)))] : []),
+    ...格區, 元('h2', 'next', '這篇照了這幾張訓練卡'), ...(照.length ? 照.map(([c, z]) => 卡(c, z)) : [元('p', 'low', '這篇還沒有照到訓練庫的卡。')]),
+    元('h3', '', '這篇學到的'), 元('p', '', `${收} 件收進訓練庫，${可} 件你說過、還沒收，${最新.小結.length - 收 - 可} 件是 AI 猜的、等你點頭。`), ...尾)
+}
+
+// 去訓練庫再回來，打到一半的字和正在看的那張還在
+addEventListener('pagehide', () => { try { sessionStorage.setItem('對稿.打到一半', JSON.stringify({ 名: 最新?.名, 鑰: 現鑰, 字: t.value, 點的 })) } catch { /* 存不了就算了 */ } })
+function 接回() {
+  try { const x = JSON.parse(sessionStorage.getItem('對稿.打到一半')); sessionStorage.removeItem('對稿.打到一半'); if (x?.名 !== 最新.名 || !項.some(y => y.鑰 === x.鑰)) return; 現鑰 = x.鑰; if (!t.value) { t.value = x.字; 點的 = x.點的 } 畫() } catch { /* 沒有就不用接 */ }
+}
+let 斷 = false, 接過 = false
+async function 馬上讀() {
+  try {
+    const 要 = 哪件, r = await fetch('/api/work?work=' + encodeURIComponent(要)); if (r.status === 404) { turn.textContent = '還沒有作品，跟 AI 說「開始對稿」'; return }
+    if (!r.ok) throw new Error(await r.text())
+    const d = await r.json(); if (要 !== 哪件) return; if (斷) { 斷 = false; 提到 = 0; 鑰們.記 = '' } 收到(d); if (!接過) { 接過 = true; 接回() }
+  } catch (e) { console.error(e); 斷 = true; 提('畫面停住了，請跟 AI 說「對稿畫面重開」。') }
+}
+async function 讀() { await 馬上讀(); setTimeout(讀, 1000) }
+讀()
+</script>
+</body>
+</html>

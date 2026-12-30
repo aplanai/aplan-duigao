@@ -1,0 +1,35 @@
+/* 換樣子只改這個資料夾。
+   看片燈箱：房間是暗的，只有燈箱亮。左邊一條底片，中間發光的檯面，用油性鉛筆在上面做記號：你的藍、AI 的橘。黃色小圓貼是你點的地方。
+   外面（房間）和裡面（檯面）各有一組顏色，字永遠在亮的檯面上讀。 */
+:root{--ink:#eceff0;--soft:#aab3b6;--red:#ffb066;--water:#ffd43a;--hair:#ffffff30;--hover:#ffffff17;--field:#464c4f;--desk:#33383a;--now:#fff;--was:#f7f1ea;--mine:#8fbcff;--onmain:#23282a;--r:6px;--pin:#ffd43a;--onpin:#23282a;--tip:#16191a;--ontip:#fff;--slip:0 0 0 1px #23282a24,0 5px 14px #23282a1c;--card:none;--go:#ffd43a;--ongo:#23282a;--pic:0 2px 10px #0004;
+ --head:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:var(--head);--ui:var(--head)}
+body,#lib,#done,#done header{background:#33383a}
+option{color:#23282a;background:#fff}
+h1{font-weight:700;letter-spacing:.12em}h1::before{width:30px;height:24px;border-radius:4px;background:#fdfefc;box-shadow:0 0 14px #fffbe0b0,inset 0 0 0 2px #23282a}
+#turn::before{background:var(--water);box-shadow:0 0 12px #ffd43a90}#turn.ai::before{box-shadow:none;border-color:var(--soft)}
+/* 底片：兩排齒孔 */
+#rail{margin:0 0 14px 12px;padding:10px 0;width:80px;border-radius:3px;gap:0;background:repeating-linear-gradient(#0000 0 5px,#5d6669 5px 13px,#0000 13px 18px) 4px 0/6px 100% no-repeat,repeating-linear-gradient(#0000 0 5px,#5d6669 5px 13px,#0000 13px 18px) calc(100% - 4px) 0/6px 100% no-repeat,#1d2122}
+#rail button{color:#c3cacc;width:auto;margin:0 11px}#rail img,#rail u{border-radius:1px;opacity:.72}#rail [aria-current]{color:#fff}#rail [aria-current] img,#rail [aria-current] u{opacity:1;box-shadow:0 0 0 2px var(--water),0 0 16px #ffd43a70}
+#rail .txt[aria-current]{background:var(--water);color:#23282a}#rail .add{margin:6px 11px 0;width:auto}
+/* 檯面 */
+#see,#done .read,#say textarea,#main:not(:has(#rail)){--ink:#23282a;--soft:#586165;--red:#b45309;--mine:#1b5fd0;--water:#1b5fd0;--hair:#23282a26;--hover:#23282a0e;--field:#fff;--desk:#fafcfb;--onmain:#fff;color:var(--ink)}
+#see{margin:0 18px 4px;padding:14px 20px 20px;border-radius:10px;background:#fafcfb;box-shadow:0 0 0 5px #22272a,0 0 44px #f4fbff42}
+.names{background:#fafcfb;top:-14px;padding-top:8px}.sheet{background:none}#done .read{background:#fafcfb;border-radius:10px;box-shadow:0 0 30px #f4fbff38}
+.pair:not(.same) .para{box-shadow:0 0 0 1px #23282a1f}.pair:not(.same) .old{background-color:var(--was)}
+mark{border:0;padding-bottom:1px;background:linear-gradient(#1b5fd0,#1b5fd0) 0 100%/100% 4px no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone}.old mark,figure+figure mark{background-image:linear-gradient(#e07b12,#e07b12)}
+.names b:first-of-type{color:var(--mine)}.no{background:#23282a}
+/* 圖裝在幻燈片的白框裡 */
+.pics .face{padding:0}.pics .face img,.pics .z img{border-radius:3px;box-shadow:0 0 0 9px #fff,0 0 0 10px #23282a24,0 6px 18px #23282a40}.face{margin-top:12px;margin-bottom:26px;width:min(calc(100% - 24px),calc((max(200px,100cqh - var(--under)) - 30px) * var(--r)))}
+textarea.ont,.on:not(.mine) .ont{box-shadow:0 0 0 1px #23282a2b}
+#top .tip[aria-pressed=true]{background:var(--water);color:#23282a}
+#say textarea{box-shadow:none;background:#fafcfb}#say button:not(#off){background:var(--water);color:#23282a}
+.v::before{background:#7d888c}.v.cur::before{background:var(--water)}.v.cmp::before,.v.wait::before{border-color:var(--red)}
+.go2{background:var(--water)}#rail button:hover,#rail .txt:hover{background:#ffffff14}#rail .txt[aria-current]:hover{background:var(--water)}
+/* 訓練庫那一頁：整頁一塊亮的檯面 */
+#main:not(:has(#rail)){margin:18px auto 40px;padding-top:22px;border-radius:10px;background:#fafcfb;box-shadow:0 0 0 5px #22272a,0 0 44px #f4fbff42}
+#flow .you .who,.up svg{color:var(--mine)}#flow li.you{border-color:var(--mine)}#flow li:not(.you){border-color:#e07b12}#flow .who::before{border-color:#e07b12}#flow .you .who::before{background:var(--mine);border-color:var(--mine)}
+#main .seg [aria-pressed=true]:not(.tip)::after{background:var(--mine);height:3px}
+@media(max-width:760px){#rail{width:auto;margin:0 12px 12px;padding:14px 6px;background:#1d2122}#rail button{margin:0}#see{margin:0 10px 10px;padding:12px}}
+
+/* 做新品牌、風格：外面是暗的，選到的用黃框 */
+#lib .styles [aria-pressed=true] img,#lib .styles [aria-pressed=true] u{outline-color:var(--water)}#lib .ways [aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--water)}
