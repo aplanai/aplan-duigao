@@ -105,8 +105,8 @@ AI 寫好會先給你看，你說可以才算數。以後每一篇都可以換�
 
 ## 授權
 
-[Apache License 2.0](LICENSE)。可以免費使用、修改、分享，商用也可以。請保留著作權聲明，改過的檔案要註明。授權不包含「A計畫」這個名稱，你改出來的版本請換一個自己的名字。
+[Apache License 2.0](LICENSE)。可以免費使用、修改、分享，商用也可以。請保留著作權聲明，改過的檔案要註明。授權不包含「A計畫」和「APlan」這兩個名稱，你改出來的版本請換一個自己的名字。
 
 ## 誰做的
 
-A計畫，用 AI 做出自己的自動化。[YouTube](https://www.youtube.com/@aplanai)｜[Facebook](https://www.facebook.com/aplanai)
+A計畫（英文名 APlan），用 AI 做出自己的自動化。[YouTube](https://www.youtube.com/@aplanai)｜[Facebook](https://www.facebook.com/aplanai)

@@ -1,4 +1,4 @@
-# A計畫 Duigao
+# APlan Duigao
 
 English | [繁體中文說明](README.zh-TW.md)
 
@@ -99,8 +99,8 @@ The words on the page are in `tool/lang/`, one file per language. To add one, co
 
 ## License
 
-[Apache License 2.0](LICENSE). Free to use, change and share, including for commercial work. Please keep the copyright notice and say which files you changed. The license doesn't cover the name "A計畫", so please give your own version a different name.
+[Apache License 2.0](LICENSE). Free to use, change and share, including for commercial work. Please keep the copyright notice and say which files you changed. The license doesn't cover the names "APlan" and "A計畫", so please give your own version a different name.
 
 ## Who made this
 
-A計畫, a Taiwanese community for people building their own automation with AI. [YouTube](https://www.youtube.com/@aplanai) | [Facebook](https://www.facebook.com/aplanai)
+APlan (A計畫 in Chinese), a Taiwanese community for people building their own automation with AI. A Plan: Learn As you Navigate. [YouTube](https://www.youtube.com/@aplanai) | [Facebook](https://www.facebook.com/aplanai)

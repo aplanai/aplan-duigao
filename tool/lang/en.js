@@ -2,7 +2,7 @@
 // {0} is a value. {0:slide:slides} picks one or many. To add a language, copy this file, rename it, and load it in page.html.
 ;(window.語典 ??= {}).en = {
   字: {
-    'A計畫 對稿': 'A計畫 Duigao', '讀取中': 'Loading', '品牌、風格、訓練庫': 'Brand, style, taste cards', '送出': 'Send', '，': ', ', '；': '; ', '。': '. ',
+    'A計畫 對稿': 'APlan Duigao', '讀取中': 'Loading', '品牌、風格、訓練庫': 'Brand, style, taste cards', '送出': 'Send', '，': ', ', '；': '; ', '。': '. ',
     '哪一件作品': 'Which piece', '這篇的每一張': 'Every slide in this piece', '不點這裡了': 'Stop pointing here', '怎麼改到這樣的': 'How it got here', '看成品': 'See the finished piece', '放大看，按一下關掉': 'Enlarged. Click to close',
     // draft and versions
     '沒有這一段': 'Not in this version', '你說「{0}」': 'You said “{0}”', '「{0}」': '“{0}”', '你說{0}': 'You said {0}', 'AI 交的': 'What the AI handed in', '你自己改的，或沒記到你說什麼': 'You edited it yourself, or your words were not recorded',
